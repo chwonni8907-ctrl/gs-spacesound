@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공간 사운드 프로젝트</title>
+<meta name="claude:search" content="교내 곳곳에 숨겨진 노래를 찾아 듣는 음악 전시 웹앱입니다. QR을 찍어 명화 스타일 그림과 선곡 이유를 보고 노래를 끝까지 들으면 별이 하나씩 켜지고, 11곡을 모두 들으면 학교 지도 위 별자리가 완성됩니다. 밤하늘 같은 짙은 파랑과 노란 별빛의 화면이며, 댓글, 교사용 완주자 명단, 현관 전광판 화면을 함께 갖춘 스탬프 투어입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1a3f;--bg2:#16265a;--card:#1b2d66;--ink:#eef1fb;--mute:#a9b6dc;--star:#f6d55c;--accent:#7fb2ff;--line:rgba(238,241,251,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:'Gowun Batang',serif;font-weight:700;line-height:1.15;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;background:var(--star);color:#1a1f3a;font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,textarea{width:100%;font-size:16px;background:#0b1533;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 64px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){.cline{animation:cline 2.4s ease-in-out infinite}
+@keyframes cline{0%,100%{stroke-opacity:1}50%{stroke-opacity:.55}}
+.winl,.lamp{opacity:1!important}*:not(.glow):not(.flash):not(.ray),*::before,*::after{animation:none!important;transition:none!important}.glow{animation-name:flash!important}.ray{animation-name:flash!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sky{position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 80% at 50% 0%,#16245a 0%,#0b1433 55%,#070c22 100%)}
+#sky svg{position:absolute;inset:0;width:100%;height:100%}
+#veil{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,28,66,.55) 0,rgba(14,28,66,.18) 38%,rgba(14,28,66,.18) 62%,rgba(14,28,66,.5) 100%)}
+.glass{background:rgba(12,22,56,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.paint{position:absolute;inset:0;width:100%;height:100%}
+.tw{animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:.9}}
+.halo{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
+.sp{transform-box:fill-box;transform-origin:center;animation:sp 2.4s ease-in-out infinite}
+.winl,.lamp{opacity:0;animation:lighton 1.4s ease-out forwards}
+@keyframes lighton{0%{opacity:0}40%{opacity:.6}55%{opacity:.25}100%{opacity:1}}
+.lampf{animation:lampf 4s ease-in-out infinite}
+@keyframes lampf{0%,100%{opacity:1}50%{opacity:.82}}
+.glow{transform-box:fill-box;transform-origin:center;animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.flash{animation:flash 2.2s ease-in-out infinite}
+@keyframes flash{0%,100%{opacity:.15}50%{opacity:1}}
+.ray{transform-box:fill-box;transform-origin:center;animation:ray 3.6s ease-in-out infinite}
+@keyframes ray{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%,55%{opacity:.95;transform:scale(1.15) rotate(45deg)}}
+@keyframes sp{0%,100%{transform:scale(.85) rotate(0)}50%{transform:scale(1.12) rotate(12deg)}}
+.mapscroll{box-shadow:0 0 0 1px rgba(170,195,255,.28),0 10px 34px rgba(0,0,0,.55),0 0 40px rgba(90,130,255,.18);width:100%;overflow-x:auto;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.35);scrollbar-width:thin}
+.mapscroll svg{display:block;height:300px;width:auto;max-width:none}
+@media(min-width:960px){.mapscroll svg{width:100%;height:auto}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-family:'Gowun Batang',serif;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.who{font-size:13px;color:#f4f7ff}
+#home .wrap>p.mute,#intro .hero p,.who,.brand,.mapcard .small{text-shadow:0 1px 10px rgba(10,30,80,.95),0 0 3px rgba(10,30,80,.9);color:#f4f7ff}
+</style>
+<div id="sky" aria-hidden="true"><svg id="skyStars" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 1600"></svg></div><div id="veil"></div>
+
+<!-- 시작 -->
+<style>
+#intro .hero{padding:24px 0 8px}
+#intro h1{font-size:52px;margin:10px 0 12px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+#intro form{display:grid;gap:12px;margin-top:22px;border-radius:20px;padding:20px}
+#intro .err{color:#ffb4a8;font-size:14px;min-height:1em}
+</style>
+<section id="intro" class="view">
+  <div class="wrap">
+    <div class="hero">
+      <svg id="introNote" viewBox="0 0 1100 345" style="width:100%;height:auto;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.35)" aria-hidden="true"></svg>
+      <h1>공간 사운드<br>프로젝트</h1>
+      <p class="mute">학교 곳곳에 코랄 친구들의 노래 11곡이 숨어 있어요. 그림 속 QR을 찾아 노래를 끝까지 들으면 별이 하나씩 켜지고, 모두 들으면 별자리가 완성돼요.</p>
+    </div>
+    <p class="lockmsg" id="introFound" hidden></p>
+    <form id="loginForm" class="glass">
+      <label>학번 <input id="sid" inputmode="numeric" maxlength="5" placeholder="예: 10203" autocomplete="off"></label>
+      <label>이름 <input id="sname" maxlength="10" placeholder="이름" autocomplete="off"></label>
+      <div class="err" id="loginErr"></div>
+      <button type="submit">별자리 여행 시작하기</button>
+      <p class="small mute" style="margin:0">학번과 이름은 완주 확인과 선물 전달에만 쓰여요.</p>
+    </form>
+  </div>
+</section>
+
+<!-- 내 별자리 -->
+<style>
+#home h2{font-size:24px;margin:4px 0 6px;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+#home .top{flex-wrap:wrap;align-items:flex-end}
+#home .brand{font-size:clamp(26px,8.4vw,40px);white-space:nowrap;line-height:1.1;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.mapcard{padding:8px 0 4px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+
+.count{font-family:'Gowun Batang',serif;font-size:20px;margin-top:4px;padding:6px 18px;border-radius:99px;background:rgba(12,22,56,.6);border:1px solid rgba(246,213,92,.35)}
+.count b{color:var(--star);font-size:34px}
+.done{display:none;margin-top:14px;text-align:center;background:var(--star);color:#1a1f3a;border-radius:16px;padding:16px;width:100%}
+.done.on{display:block}
+.next{margin-top:22px;border-radius:22px;overflow:hidden}
+.next .thumb{position:relative;height:240px;display:grid;place-items:center;font:700 64px 'Gowun Batang',serif;color:rgba(255,255,255,.92);text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.next .thumb{overflow:hidden;background:#0b1533}
+.next .hintline{margin:8px 0 12px;font-size:15px;color:var(--star);line-height:1.6}
+.linkbtn{background:none;border:1px dashed rgba(255,216,74,.6);color:var(--star);font-weight:700;padding:6px 12px;border-radius:999px;min-height:0;font-size:14px}
+.next .thumb span{position:relative;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:rgba(14,26,63,.55);border:2px solid rgba(255,216,74,.8);font-size:46px;color:#ffd84a;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.next .body{padding:16px 18px 18px}
+.next .lab{font-size:13px;color:var(--star);margin:0}
+.next h3{font-size:24px;margin:4px 0 8px}
+.next p{margin:0 0 14px}
+</style>
+<section id="home" class="view">
+  <div class="wrap">
+    <div class="top"><a class="brand" href="#home">[공간 사운드 프로젝트]</a><span class="who" id="whoHome"></span></div>
+    <h2>나의 경산고 별자리</h2>
+    <p class="mute" style="margin:0 0 14px">경산고등학교에는 저마다의 별을 찾아 자기만의 빛을 꿈꾸는 아이들이 모여 있습니다. 하루의 대부분을 보내는 학교 곳곳이 지금 그 아이들이 직접 부른 노래와 명화로 채워져 있습니다. 숨어 있는 11곳을 찾아 노래를 들을 때마다 그 자리에 별이 켜지고, 여러분이 걸어간 순서대로 별이 이어져 나만의 경산고 별자리가 완성됩니다.</p>
+    <div class="mapcard">
+      <div class="mapscroll" id="mapScroll"><svg id="bigNote" viewBox="0 0 1100 345" role="img" aria-label="학교 사진 위 별자리"></svg></div>
+      <div class="small mute" style="margin-top:8px">← 옆으로 밀어서 학교를 둘러보세요 →</div>
+      <div class="count"><b id="cnt">0</b> / 11</div>
+      <div class="done" id="doneCard"></div>
+    </div>
+    <div class="next glass" id="nextCard"></div>
+  </div>
+</section>
+
+<!-- 노래 한 곡: 한 장씩 넘기기 -->
+<style>
+/* 명화 탐구 */
+.qart{border-radius:16px;overflow:hidden;background:#0b1533;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid rgba(246,213,92,.35)}
+.qart img{display:block;width:100%;max-height:52vh;object-fit:contain;background:#0b1533}
+.qlab{font-size:14px;color:var(--star);margin:16px 0 8px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px #000}
+.hints{display:grid;gap:8px}
+.hint{display:flex;gap:10px;align-items:flex-start;background:rgba(12,22,56,.72);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5}
+.hint .k{flex:0 0 auto;font-size:12px;font-weight:700;color:#1a1f3a;background:var(--star);border-radius:8px;padding:2px 8px;margin-top:2px}
+.hint.lock{color:var(--mute);cursor:pointer;border-style:dashed}
+.qq{margin-top:12px}
+.qq h3{margin:0 0 10px;font-size:17px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);font-weight:600;min-height:48px;line-height:1.3}
+.opts button.ok{background:#3fbf7f;color:#08241a;border-color:#3fbf7f}
+.opts button.no{background:rgba(255,120,100,.18);color:#ffb4a8;border-color:rgba(255,120,100,.5);animation:shake .35s}
+.opts button:disabled{cursor:default}
+.qmsg{min-height:1.4em;font-size:14px;margin:8px 0 0}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.reveal{display:none;margin-top:14px;border:1px solid rgba(246,213,92,.5);background:linear-gradient(160deg,rgba(246,213,92,.14),rgba(12,22,56,.7))}
+.reveal.on{display:block;animation:fade .5s ease}
+.reveal .badge{display:inline-block;background:var(--star);color:#1a1f3a;font-weight:700;border-radius:999px;padding:3px 12px;font-size:13px}
+.reveal h3{margin:10px 0 4px;font:700 22px 'Gowun Batang',serif}
+.reveal p{margin:6px 0 0;line-height:1.6}
+.dots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(238,241,251,.25)}
+.dots i.on{background:var(--star);width:22px;border-radius:9px}
+.pg{display:none}.pg.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#spot .art{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);background:#0b1533}
+#spot .art img,.minart img{display:block;width:100%;height:auto}
+#spot .art .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(5,10,30,.85));font-size:13px;color:#e6ebff}
+h1,h2,h3{word-break:keep-all}
+[hidden]{display:none!important}
+#spot .space{margin:14px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:16px;line-height:1.75}
+#spot .titlebox{margin-top:14px;padding:16px 18px;border-radius:18px;background:rgba(12,22,56,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#spot .meta{margin:0 0 4px;font-size:14px;color:var(--star)}
+#spot h1{font-size:42px;margin:0 0 4px;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+#spot .singer{color:var(--mute);margin:0}
+.go{width:100%;margin-top:18px}
+.card{background:rgba(12,22,56,.66);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:20px;padding:20px}
+.card h3{font-size:21px;margin-bottom:12px}
+.reason{font-family:'Gowun Batang',serif;font-size:19px;line-height:1.8;margin:0}
+.byline{margin:-4px 0 12px;font-size:14px;color:var(--star)}
+.sign{margin:12px 0 0;text-align:right;font-family:'Gowun Batang',serif;font-size:18px;color:var(--ink)}
+.ytwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:10px}
+.ytwrap iframe,.ytwrap>div{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+#boxv{position:fixed;inset:0;background:#000;color:#eef1fb;z-index:40}
+#boxv.on{display:grid;place-items:center}
+#boxv .idle{text-align:center;padding:24px;max-width:900px}
+#boxv .idle img{max-width:min(80vw,760px);max-height:56vh;border-radius:14px;box-shadow:0 0 60px rgba(246,213,92,.25)}
+#boxv .idle h2{font:700 30px 'Gowun Batang',serif;margin:20px 0 8px}
+#boxv .stagev{position:fixed;inset:0;background:#000;display:none}
+#boxv .stagev.on{display:block}
+#boxv .stagev video,#boxv .stagev iframe,#boxv .stagev>div{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;object-fit:contain}
+.playbox{margin:4px 0 18px;padding:14px;border-radius:14px;background:rgba(5,12,36,.55);border:1px solid rgba(246,213,92,.28)}
+.nowplay{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:16px}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+.eq i{width:4px;background:var(--star);border-radius:2px;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.bar{height:8px;border-radius:9px;background:#0b1533;overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--star);transition:width .4s}
+video,audio{width:100%;border-radius:12px;background:#000}
+.minart{position:relative;overflow:hidden;border-radius:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:18px}
+.pair figure{margin:0}
+.pair figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}
+.pair figcaption b{display:block;color:var(--ink);font-size:16px}
+.pair .minart{background:#0b1533}
+.pair .minart img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+.orig{background:#f3ead6!important}
+.orig .ph{padding:14px;text-align:center;color:#6b5a3a;font-size:12px}
+.got{text-align:center;padding:8px 0 4px}
+.got .big{font:700 30px 'Gowun Batang',serif;color:var(--star);margin:6px 0}
+#smallNote{width:100%;height:auto;border-radius:14px}
+.demo{margin-top:12px;font-size:13px}
+.cmts{display:grid;gap:8px;margin-top:12px}
+.emos{display:flex;gap:8px;margin:12px 0 8px}
+.emos button{flex:1;min-height:46px;font-size:24px;line-height:1;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:6px 0}
+.emos button:active{transform:scale(.92);background:rgba(255,216,74,.22)}
+.floaty{position:relative;height:260px;margin-top:12px;border-radius:16px;overflow:hidden;background:radial-gradient(90% 80% at 50% 40%,rgba(40,71,154,.55),rgba(8,14,40,.75));border:1px solid var(--line)}
+.floaty .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.bub{position:absolute;left:0;top:0;max-width:72%;padding:8px 13px;border-radius:18px;background:rgba(255,255,255,.92);color:#1a2550;font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.3);will-change:transform;white-space:normal;word-break:keep-all}
+.bub small{display:block;font-size:11px;font-weight:500;color:#5b6890;margin-top:2px}
+.bub.mine{background:#ffd84a;box-shadow:0 0 0 3px rgba(255,216,74,.35),0 6px 18px rgba(0,0,0,.3)}
+.bub.wait{opacity:.85;border:2px dashed #c99a00}
+.bub.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{scale:.2}to{scale:1}}
+.warn{position:fixed;left:50%;top:22%;translate:-50% 0;z-index:80;background:#2a0f1a;border:2px solid #ff7a6a;color:#ffe3de;border-radius:18px;padding:18px 22px;width:min(86vw,340px);text-align:center;line-height:1.55;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:shake .4s}
+.warn b{display:block;font-size:20px;margin-bottom:6px;color:#ff9d90}
+input.bad{border-color:#ff7a6a!important;animation:shake .35s}
+.cmt{background:#0b1533;border-radius:12px;padding:10px 12px;font-size:15px}
+.cmt .by{font-size:12px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+<section id="spot" class="view">
+  <div class="wrap">
+    <div class="top"><a class="brand" href="#home">← 나의 별자리</a><span class="who" id="whoSpot"></span></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+
+    <div class="pg" data-p="1">
+      <div class="art" id="art"><div class="cap" id="artCap"></div></div>
+      <div class="titlebox">
+      <div class="meta" id="spMeta"></div>
+      <h1 id="spTitle"></h1>
+      <p class="singer" id="spSinger"></p>
+      <p class="space" id="spSpace"></p>
+      </div>
+      <button class="go" data-go="q">🔍 공간 속 명화 알기</button>
+    </div>
+
+    <div class="pg" data-p="q">
+      <p class="qlab" style="margin-top:0">이 공간에 숨은 명화 · 누가 그렸을까요?</p>
+      <div class="qart" id="qArt"></div>
+      <div class="hints" id="qHints" hidden></div>
+      <div class="card qq" id="qBox"></div>
+      <div class="card reveal" id="qReveal"></div>
+      <button class="go" data-go="2" id="qNext" style="display:none">▶ 이 자리에 이 노래가 있는 이유</button>
+      <button class="ghost go" data-go="2" id="qSkip" style="margin-top:10px;display:none">이미 푼 문제예요 · 노래 듣기로</button>
+    </div>
+
+    <div class="pg" data-p="2">
+      <div class="card">
+        <div class="pair">
+          <figure><div class="minart" id="art2"></div><figcaption id="schoolCap"></figcaption></figure>
+          <figure><div class="minart orig" id="origArt"></div><figcaption id="origCap"></figcaption></figure>
+        </div>
+        <h3>이 노래가 이 자리에 있는 이유</h3>
+        <p class="reason" id="spReason"></p>
+        <p class="sign" id="spSign"></p>
+        
+        <button class="go" type="button" id="listenBtn">🎧 노래 들으러 가기</button>
+        <div class="playbox" id="playbox" hidden style="margin-top:18px">
+          <div class="nowplay"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><b id="playTitle"></b></div>
+          <div id="player"></div>
+          <div class="bar"><i id="prog"></i></div>
+          <div class="small mute" id="progTxt">끝까지 들으면 별이 켜지고 다음 장으로 넘어가요.</div>
+          <div class="demo" id="demoBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg" data-p="4">
+      <div class="card got">
+        <svg id="smallNote" viewBox="0 0 1100 345" aria-hidden="true"></svg>
+        <div class="big" id="gotBig"></div>
+        <div id="gotSub" class="mute"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>이 노래에 한마디 남기기</h3>
+        <div class="emos" id="emos" role="group" aria-label="기호 넣기">
+          <button type="button" data-e="❤️" aria-label="하트">❤️</button>
+          <button type="button" data-e="👍" aria-label="최고">👍</button>
+          <button type="button" data-e="😊" aria-label="웃는 표정">😊</button>
+          <button type="button" data-e="🤩" aria-label="황홀한 표정">🤩</button>
+        </div>
+        <form id="cmtForm" class="row">
+          <input id="cmtIn" maxlength="80" placeholder="노래를 들은 느낌을 한 줄로" style="flex:1 1 220px">
+          <button type="submit">남기기</button>
+        </form>
+        <div class="small" id="cmtErr" style="color:#ffb4a8;min-height:1em;margin-top:6px"></div>
+        <div class="floaty" id="cmtList"></div>
+      </div>
+      <a href="#home"><button class="go" type="button" id="nextBtn">다음 노래 찾으러 가기 →</button></a>
+    </div>
+  </div>
+</section>
+
+<!-- QR 스캐너 -->
+<style>
+.lockmsg{background:#ffd84a;color:#1a2550;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin:0 0 12px}
+.scan{position:fixed;inset:0;z-index:50;background:rgba(6,12,32,.94);display:grid;place-items:center;padding:20px}
+.scan[hidden]{display:none}
+.scanin{width:min(100%,420px);text-align:center}
+.scanbox{position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:#000}
+.scanbox video{width:100%;height:100%;object-fit:cover;border-radius:0}
+.scanbox .frame{position:absolute;inset:18%;border:4px solid #ffd84a;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#scanMsg{margin:14px 0;min-height:3em}
+</style>
+<div class="scan" id="scan" hidden role="dialog" aria-label="QR 찍기">
+  <div class="scanin">
+    <div class="scanbox"><video id="cam" playsinline muted></video><div class="frame"></div></div>
+    <p id="scanMsg">그 장소의 QR을 노란 네모 안에 맞춰 주세요.</p>
+    <div class="row" style="justify-content:center"><button class="ghost" id="scanClose">닫기</button><span id="scanDemo"></span></div>
+  </div>
+</div>
+
+<!-- 교사용 -->
+<style>
+#admin h2{font-size:28px;margin-bottom:12px}
+.panel{background:var(--card);border-radius:18px;padding:18px;margin-top:16px}
+.panel h3{font-size:19px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qrs div{background:#fff;color:#111;border-radius:12px;padding:10px;font-size:12px;text-align:center}
+.qrs canvas,.qrs img{width:100%!important;height:auto!important}
+.note{font-size:14px;background:#0b1533;border-radius:12px;padding:12px;color:#d9e2ff}
+</style>
+<section id="admin" class="view">
+  <div class="wrap">
+    <div class="top"><a class="brand" href="#home">공간 사운드 프로젝트</a><span class="who">교사용</span></div>
+    <h2>운영 화면</h2>
+    <div id="pinBox" class="panel">
+      <form id="pinForm" class="row"><input id="pin" type="password" inputmode="numeric" placeholder="관리 비밀번호 (미리보기: 1234)" style="flex:1 1 200px"><button>열기</button></form>
+    </div>
+    <div id="adminBody" hidden>
+      <p class="note" id="modeNote">지금은 미리보기 모드라서 기록이 이 기기 안에만 저장돼요. Firebase를 연결하면 모든 학생의 기록이 한곳에 모여요.</p>
+      <div class="panel" id="teacherLogin" hidden>
+        <h3>교사 로그인</h3>
+        <p class="small mute" style="margin-top:0">학생 명단과 댓글 쓴 학생 이름은 교사 계정으로 로그인해야 보여요. 이 기기에서 한 번 로그인하면 계속 유지돼요.</p>
+        <button id="gLogin" type="button">구글 계정으로 로그인</button>
+        <div class="small" id="tErr" style="color:#ffb4a8;min-height:1em;margin-top:6px"></div>
+      </div>
+      <div class="panel">
+        <h3>완주자 명단</h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>학번</th><th>이름</th><th>별</th><th>명화 맞히기</th><th>완주 시각</th></tr></thead><tbody id="doneRows"></tbody></table></div>
+        <div class="row" style="margin-top:12px"><button id="copyCsv">명단 복사 (엑셀에 붙여넣기)</button><span class="small mute" id="copyMsg"></span></div>
+      </div>
+      <div class="panel">
+        <h3>댓글 관리</h3>
+        <p class="small mute" style="margin-top:0">욕설·비속어·친구를 깎아내리는 말은 쓰는 순간 걸러지고, 나머지 댓글은 자동으로 승인돼 바로 보여요. 그래도 지워야 할 댓글이 있으면 삭제를 눌러 주세요.</p>
+        <div id="modList" class="cmts"></div>
+      </div>
+      <div class="panel">
+        <h3>장소별 QR</h3>
+        <p class="small mute" style="margin-top:0">웹앱 주소가 정해지면 이 QR이 실제 주소로 바뀌어요.</p>
+        <div class="qrs" id="qrs"></div>
+      </div>
+      <div class="panel">
+        <h3>중앙현관 화면</h3>
+        <p class="small mute" style="margin-top:0">LED 가운데 영역(1138×640)에 맞춘 화면이에요.</p>
+        <a href="#display">현관 화면 열기 →</a>
+        <p class="small mute">현관 PC에서는 먼저 이 운영 화면에서 교사 로그인을 한 뒤 현관 화면을 열어 주세요.</p>
+      </div>
+      <div class="panel">
+        <h3>스테이지 박스 태블릿</h3>
+        <p class="small mute" style="margin-top:0">박스 속 태블릿에서 아래 주소를 열고 '박스 화면 켜기'를 한 번 눌러 두세요. 학생이 휴대폰에서 재생을 누르면 태블릿 영상이 재생돼요.</p>
+        <div class="row"><a href="#box-06">06 급식실 박스 화면 →</a><a href="#box-09">09 체육관 박스 화면 →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 중앙현관 LED -->
+<style>
+#display{background:#050a1f;min-height:100vh}
+#display.on{display:grid;place-items:center}
+.stage{width:1138px;height:640px;transform-origin:center;background:radial-gradient(80% 90% at 25% 30%,#28479a 0,#0e1a3f 70%);display:grid;grid-template-columns:1fr;gap:10px;padding:24px 40px;overflow:hidden;border-radius:6px}
+.stage h1{font-size:34px;margin:0}
+.stage .lead{color:var(--mute);font-size:18px;margin:0}
+.stage .big{font-family:'Gowun Batang',serif;font-size:22px;margin-top:10px}
+.stage .big b{color:var(--star);font-size:40px}
+.msgs{position:relative;overflow:hidden;height:150px;width:640px;margin-top:16px;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.msgs .track{display:grid;gap:12px;animation:up 40s linear infinite}
+@keyframes up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.msgs .m{background:rgba(11,21,51,.75);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:20px}
+.msgs .m span{display:block;font-size:14px;color:var(--star)}
+.qrbox{position:absolute;right:40px;bottom:30px;display:flex;gap:14px;align-items:center;background:rgba(11,21,51,.85);border-radius:16px;padding:12px 14px}
+.qrbox #dispQr{background:#fff;padding:6px;border-radius:8px;width:118px;height:118px}
+.qrbox #dispQr img,.qrbox #dispQr canvas{width:106px!important;height:106px!important}
+</style>
+<section id="boxv" class="view">
+  <div class="idle" id="boxIdle"></div>
+  <div class="stagev" id="boxStage"></div>
+</section>
+<section id="display" class="view">
+  <div class="stage" id="stage" style="position:relative">
+    <div><svg id="dispNote" viewBox="0 0 1100 345" width="1058" style="border-radius:14px"></svg></div>
+    <div>
+      <h1>공간 사운드 프로젝트</h1>
+      <p class="lead">학교 곳곳에 숨은 코랄의 노래 11곡을 찾아 우리 학교 별자리를 완성하세요</p>
+      <div class="big">경산고 별자리를 완성한 친구 <b id="dispDone">0</b>명</div>
+      <div class="msgs"><div class="track" id="dispMsgs"></div></div>
+    </div>
+    <div class="qrbox"><div id="dispQr"></div><div style="font-size:18px;line-height:1.4">QR을 찍고<br>별자리 여행 시작!</div></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ===== 곡과 장소 (여기만 고치면 내용이 바뀌어요) =====
+   mode: qr = 포맥스 명화 QR / mini = 숨은 미니 QR / box = 스테이지 박스
+   media: 음원 media/01.mp3 처럼 넣기, video: true 이면 media/03.mp4 재생 */
+const SONGS=[
+ {id:'01',title:'잊었니',singer:'전영빈',orig:'이승철',place:'계단',where:'본관 2층 → 3층',mode:'mini',painter:'윌리엄 터너',pal:['#c9b98f','#e8dcc0','#7f8ea3','#d8a85a'],
+  clue:'본관 2층에서 2학년 교실이 있는 3층으로 오르는 계단, 손잡이 어딘가에 작은 별이 숨어 있어요.',
+  reason:'본관 2층에서 3층으로 오르는 이 계단은 커다란 창으로 햇빛이 쏟아져 들어와서, 오르내릴 때마다 빛 속을 걷는 기분이 든다. 그 빛 속에서 스쳐 간 얼굴은 흐려져도, 마주쳤던 순간의 환한 느낌만은 이상하게 오래 남는다. 터너가 「노럼 성, 해돋이」에서 성의 윤곽을 새벽빛 속에 녹이고 빛만 또렷이 남긴 것도 바로 그런 기억의 모습이라고 생각했다. 「잊었니」는 그렇게 빛 속으로 희미해진 시간을 향해 ‘나를 잊었니’ 하고 조용히 묻는 노래다. 그래서 나는 창가의 빛을 지나 한 칸씩 오를 때마다 흐려진 얼굴을 다시 떠올리게 되는 이 계단에 이 노래를 두었다.'},
+ {id:'02',title:'숙녀에게',singer:'엄현동 · 임성준',orig:'변진섭',place:'경뫼도서관',where:'후관 도서관',mode:'qr',painter:'요하네스 페르메이르',pal:['#3d5a8a','#e8c76a','#f1ead8','#2b2a2a'],
+  clue:'경뫼도서관에서 체크무늬 바닥이 있는 그림을 찾아보세요.',
+  reason:'말소리 대신 글로 마음이 오가는 도서관에 오면 페르메이르의 「연애편지」가 떠오른다. 그림 속 여인은 막 건네받은 편지 한 통에 마음이 흔들리고, 우리는 열린 문틈으로 그 순간을 몰래 엿보게 된다. 「숙녀에게」는 바로 그 편지에 담겼을 것 같은, 쉽게 다가가지 못해 더 정중하고 수줍은 고백이다. 그래서 책장 사이 이 조용한 자리에서 이 노래를 들으면, 노래가 한 통의 편지가 되어 나에게 건네지는 것 같다.'},
+ {id:'03',title:'브라보 마이 라이프',singer:'김채운 · 한지호',orig:'봄여름가을겨울',place:'운동장',where:'스탠드 앞',mode:'qr',video:true,painter:'조르주 쇠라',pal:['#8fb5d9','#e9d27a','#5e8f5a','#f2e6c4'],
+  clue:'운동장 스탠드 앞, 햇살 가득한 공원 그림을 찾아보세요.',
+  reason:'운동장 스탠드에서 숨이 차도록 뛰는 친구들을 보고 있으면, 그 하루하루가 쇠라의 「그랑드자트섬의 일요일 오후」를 이루는 작은 점들처럼 느껴진다. 점 하나는 보잘것없어 보여도 모이면 눈부신 오후가 되듯, 이곳에서 흘린 땀과 웃음도 쌓여서 우리의 계절이 된다. 「브라보 마이 라이프」는 그 점들을 끝까지 이어 온 나에게 잘하고 있다고 힘껏 외쳐 주는 노래다. 그래서 응원 소리가 가득했던 이 스탠드가 이 노래에 가장 잘 어울린다고 생각했다.'},
+ {id:'04',title:'사랑했나봐',singer:'박준서',orig:'윤도현',place:'계단',where:'본관 1층 → 2층',mode:'mini',painter:'에드바르 뭉크',pal:['#e0773a','#2f4b7c','#f2b84b','#1f2c4c'],
+  clue:'본관 1층에서 1학년 교실이 있는 2층으로 오르는 계단, 손이 닿는 곳을 살펴보세요.',
+  reason:'무심코 지나던 본관 계단에서 문득 걸음이 멈추는 날이 있다. 뭉크의 「절규」 속 인물도 다리를 건너다 붉게 소용돌이치는 하늘 아래에서 갑자기 밀려든 감정에 귀를 막는다. 「사랑했나봐」는 바로 그런 순간의 노래다. 떠나보낸 뒤에야 그게 사랑이었다는 걸 깨닫고 무너지는 마음이 담겨 있다. 한 층에서 다른 층으로 건너가는 이 계단이 그림 속 다리처럼 미처 몰랐던 마음과 마주치는 자리라고 느껴서, 이곳에 이 노래를 골랐다.'},
+ {id:'05',title:'아로하',singer:'정재헌',orig:'쿨 (조정석 리메이크)',place:'느티마루',where:'후관 4층 독서실',mode:'qr',painter:'구스타프 클림트',pal:['#d4a537','#f3d77a','#6b4f2a','#9db36a'],
+  clue:'후관 4층 독서실 느티마루, 금빛으로 반짝이는 그림을 찾아보세요.',
+  reason:'이름처럼 커다란 느티나무 그늘 같은 느티마루에서 우리는 늦은 밤까지 서로의 곁을 지킨다. 그 모습이 클림트의 「생명의 나무」에서 금빛 가지가 끝없이 뻗어 하늘과 땅을 잇는 장면과 닮았다고 생각했다. 「아로하」는 그 나무가 건네는 말처럼, 어떤 날이 와도 곁에 있겠다고 약속하는 노래다. 그래서 지친 친구의 어깨 옆에서 이 노래를 들을 때 가장 따뜻해진다.'},
+ {id:'06',title:'노래방에서',singer:'김하람 · 윤서진',orig:'장범준',place:'급식실',where:'급식실 입구',mode:'box',video:true,painter:'오귀스트 르누아르',pal:['#f0c48a','#6f9ec9','#e8836b','#fbefd5'],
+  clue:'급식실 입구에서 검은색 상자를 찾아보세요.',
+  reason:'시끌벅적한 급식실에서 웃고 떠들다 보면, 그 소란 속에 유난히 오래 머무는 눈빛이 하나쯤 있다. 르누아르의 「뱃놀이 일행의 점심」 속 강가 식탁에서도 친구들의 수다 사이로 누군가 슬쩍 누군가를 바라보고 있다. 「노래방에서」는 바로 그 눈빛의 주인공이 노래를 핑계 삼아 마음을 살짝 들키고 싶어 하는 노래다. 그래서 함께 밥을 먹는 이 자리에서 들을 때 가장 설렌다.'},
+ {id:'07',title:'좋은 밤 좋은 꿈',singer:'심창현',orig:'너드커넥션',place:'본관 로비',where:'본관 1층 로비',mode:'qr',painter:'빈센트 반 고흐',pal:['#1f3f8f','#f4d35e','#3a6fc4','#0f2a1c'],
+  clue:'하루를 열고 닫는 본관 1층, 모두가 지나가는 넓은 곳에서 별이 빛나는 밤을 찾아보세요.',
+  reason:'본관 로비는 아침에 가장 먼저 들어서고, 밤늦게 가장 마지막으로 지나가는 곳이다. 하루를 끝내고 조용해진 로비를 걸어 나가다 보면 문 너머로 밤하늘이 기다리고 있다. 고흐의 「별이 빛나는 밤」에서 잠든 마을 위로 별과 바람이 크게 소용돌이치는 모습은, 고단한 하루 끝에도 하늘은 이렇게 빛난다고 말해 주는 것 같다. 「좋은 밤 좋은 꿈」은 그 별빛 아래 집으로 향하는 누군가에게 오늘도 수고했다고 속삭이는 노래다. 그래서 하루를 열고 닫는 이 로비에서 모두의 하루를 다정하게 마무리해 주고 싶었다.'},
+ {id:'08',title:'소녀',singer:'최서우',orig:'이문세 (오혁 리메이크)',place:'3층 복도',where:'후관으로 이어지는 3층 복도',mode:'qr',painter:'에드가 드가',pal:['#9cc3e6','#f4f1e3','#7fa36b','#e9d8a6'],
+  clue:'후관으로 건너가는 3층 복도, 파스텔로 그린 유리 지붕 아래를 살펴보세요.',
+  reason:'3층 복도는 쉬는 시간마다 수많은 친구들이 오가는 곳이지만, 그 많은 사람들 사이에서도 이상하게 한 사람만 또렷하게 눈에 들어올 때가 있다. 드가의 「에투알」도 그렇다. 무대 뒤의 사람들과 배경은 흐릿한 붓질로 지워지듯 그려졌는데, 조명을 받은 무용수 한 사람만 선명하게 빛난다. 누군가를 마음에 품으면 세상이 꼭 그렇게 보인다. 「소녀」는 바로 그 한 사람만 바라보며 늘 곁에 있겠다고 조용히 다짐하는 노래다. 그래서 북적이는 이 복도에서 이 노래를 들으면, 수많은 얼굴 사이에서 단 한 사람만 선명해지던 순간이 떠오른다.'},
+ {id:'09',title:'TOMBOY',singer:'이동훈',orig:'혁오',place:'경뫼 체육관',where:'체육관 입구',mode:'box',video:true,painter:'클로드 모네',pal:['#c7a27a','#7d9fb3','#efe1c8','#4a5a6a'],
+  clue:'경뫼 체육관 입구에서 검은색 상자를 찾아보세요.',
+  reason:'체육관에서 매일 땀 흘리는 우리의 모습은 오늘과 내일이 똑같아 보여도, 사실은 하루하루 조금씩 변해 가고 있다. 모네가 지베르니의 같은 연못을 수없이 다시 그려도 「수련 연못」의 빛과 물빛이 매번 달랐던 것처럼 말이다. 그 흔들리는 수면을 닮은 마음을 꾸밈없이 털어놓는 노래가 「TOMBOY」다. 그래서 스테이지 박스 속 영상으로 들여다보면, 매일 달라지는 우리의 빛이 그림과 노래 속에서 함께 일렁인다.'},
+ {id:'10',title:'아무노래',singer:'하준혁',orig:'지코',place:'2층 복도',where:'후관으로 이어지는 2층 복도',mode:'qr',painter:'바실리 칸딘스키',pal:['#e94f37','#f6c90e','#2d6cdf','#f1ede4'],
+  clue:'후관으로 건너가는 2층 복도, 색깔과 선이 춤추는 그림을 찾아보세요.',
+  reason:'쉬는 시간의 2층 복도는 웃음소리와 발소리, 장난이 뒤섞여 정해진 모양이 없는 곳이다. 색을 보면 소리가 들렸다는 칸딘스키는 「구성 VIII」에서 원과 삼각형과 선이 악기처럼 저마다의 소리를 내도록 그렸다. 그렇게 보면 이 복도의 소란도 하나의 음악이 될 수 있다. 「아무노래」는 그 자유로운 리듬에 맞춰 복잡한 생각은 내려놓고 마음 가는 대로 움직여 보자고 말하는 노래다. 그래서 이 복도가 곧 그림이고 노래라고 생각했다.'},
+ {id:'11',title:'오래된 노래',singer:'박지우',orig:'김동률',place:'정자',where:'정자 곁 소나무 아래',mode:'qr',painter:'장프랑수아 밀레',pal:['#c98f4a','#e9c98b','#6b5a3a','#a9b7c0'],
+  clue:'소나무 사이로 물빛이 보이는 정자에서, 해 질 녘 풍경 그림을 찾아보세요.',
+  reason:'정자 곁 소나무 아래에 앉으면 바쁘게 흘러가던 시간이 잠시 멈춘다. 밀레의 「만종」 속 부부도 저녁 들판에서 멀리 울리는 종소리에 하던 일을 멈추고 고개를 숙인다. 그 소리 하나가 그 순간을 오래 기억하게 만든다. 「오래된 노래」는 바로 그런 소리의 힘을 노래한다. 우연히 다시 들은 노래 한 곡이 그 시절과 그 사람을 고스란히 데려온다. 그래서 노을이 드는 이 쉼터에서 들으면 나만의 오래된 노래도 함께 떠오른다.'}
+];
+/* 추천 동선: 운동장 → 체육관 → 급식실 → 느티마루 → 계단 → 도서관 → 본관 로비(마지막 별) */
+const ROUTE=['03','11','09','06','04','01','10','08','02','05','07'];
+const MODE={qr:'명화 QR',mini:'숨은 QR',box:'스테이지 박스'};
+/* 원작 명화: 이미지 파일은 art/orig-01.jpg 처럼 넣으면 돼요 */
+/* 명화 탐구 데이터: 사조·시대·작가 단서와 알고 보면 */
+const ART={
+'01':{name:'윌리엄 터너',nat:'영국',life:'1775~1851',era:'19세기 전반',school:'낭만주의',
+ style:'빛과 안개, 증기를 녹이듯 흐리게 칠해 형태가 빛 속으로 사라지는 듯해요.',
+ artist:'영국 출신. 바다와 폭풍, 해 뜨는 풍경을 즐겨 그려 ‘빛의 화가’라 불렸어요.',
+ more:'노을과 안개 속 빛을 이렇게 그린 방식은 수십 년 뒤 프랑스 인상주의 화가들에게 큰 영향을 주었어요.'},
+'02':{name:'요하네스 페르메이르',nat:'네덜란드',life:'1632~1675',era:'17세기',school:'바로크(네덜란드 황금시대 풍속화)',
+ style:'왼쪽 창으로 들어오는 부드러운 빛, 조용한 방 안의 평범한 하루를 그려요.',
+ artist:'네덜란드 델프트의 화가. 남은 작품이 35점 남짓뿐이고, 비싼 청금석 파랑을 즐겨 썼어요.',
+ more:'편지를 받는 장면을 열린 문 너머로 엿보듯 그려, 보는 사람이 몰래 들여다보는 느낌이 들게 했어요.'},
+'03':{name:'조르주 쇠라',nat:'프랑스',life:'1859~1891',era:'19세기 후반',school:'신인상주의(점묘법)',
+ style:'물감을 섞지 않고 아주 작은 색 점을 나란히 찍어, 멀리서 보면 눈 속에서 색이 섞여요.',
+ artist:'프랑스 출신. 색채 과학을 공부해 그림에 적용했고, 31살에 세상을 떠났어요.',
+ more:'이 큰 그림 한 점을 완성하는 데 약 2년이 걸렸어요. 수많은 점이 모여 공원의 일요일 오후가 돼요.'},
+'04':{name:'에드바르 뭉크',nat:'노르웨이',life:'1863~1944',era:'19세기 말',school:'표현주의(선구)',
+ style:'보이는 모습보다 마음속 불안과 외로움을 그려요. 하늘과 땅이 소용돌이처럼 굽이쳐요.',
+ artist:'노르웨이 출신. 어린 시절 가족을 잃은 경험이 사랑·불안·죽음 같은 주제로 이어졌어요.',
+ more:'핏빛 노을을 보며 ‘자연을 뚫고 지나가는 비명’을 느꼈다는 화가 자신의 경험에서 나온 그림이에요.'},
+'05':{name:'구스타프 클림트',nat:'오스트리아',life:'1862~1918',era:'20세기 초',school:'빈 분리파(아르누보)',
+ style:'진짜 금박과 소용돌이, 동그라미, 네모 같은 장식 무늬가 화면을 가득 채워요.',
+ artist:'오스트리아 빈 출신. 금세공사 아버지의 영향으로 금빛 장식을 즐겨 써 ‘황금 시기’를 열었어요.',
+ more:'가지가 소용돌이치며 뻗는 나무는 하늘과 땅, 삶을 이어 주는 생명의 상징이에요.'},
+'06':{name:'오귀스트 르누아르',nat:'프랑스',life:'1841~1919',era:'19세기 후반',school:'인상주의',
+ style:'햇빛 아래 사람들이 모여 먹고 웃는 즐거운 장면을 부드럽고 따뜻한 붓질로 그려요.',
+ artist:'프랑스 출신. 도자기에 그림을 그리던 일을 하다 화가가 되었고, ‘그림은 즐겁고 아름다워야 한다’고 했어요.',
+ more:'그림 속 사람들은 대부분 화가의 실제 친구들이에요. 강가 식당 테라스에서의 점심 모임이에요.'},
+'07':{name:'빈센트 반 고흐',nat:'네덜란드',life:'1853~1890',era:'19세기 말',school:'후기 인상주의',
+ style:'물감을 두껍게 올린 굽이치는 붓질, 강렬한 노랑과 파랑이 꿈틀거려요.',
+ artist:'네덜란드 출신. 약 10년 동안 900점 가까이 그렸지만 살아 있을 때 거의 팔리지 않았어요.',
+ more:'요양원 창밖 풍경을 바탕으로 낮에 기억과 상상을 더해 완성한 밤하늘이에요.'},
+'08':{name:'에드가 드가',nat:'프랑스',life:'1834~1917',era:'19세기 후반',school:'인상주의',
+ style:'파스텔로 그린 무대와 무용수. 위에서 내려다보거나 사진처럼 잘린 구도가 특징이에요.',
+ artist:'프랑스 파리 출신. 발레리나를 1,500점 넘게 그리고 조각했어요.',
+ more:'오페라 극장 높은 객석에서 무대를 내려다본 듯한 시점이에요. 무대 옆에는 무대 뒤 사람들도 살짝 보여요.'},
+'09':{name:'클로드 모네',nat:'프랑스',life:'1840~1926',era:'19세기 후반~20세기 초',school:'인상주의',
+ style:'같은 장소를 시간과 날씨에 따라 여러 번 그려, 순간의 빛과 색이 물 위에서 흔들려요.',
+ artist:'프랑스 출신. 그의 그림 제목 ‘인상, 해돋이’에서 사조 이름이 생겼어요.',
+ more:'지베르니 집 정원에 직접 연못을 만들고, 말년까지 수련을 250점 가까이 그렸어요.'},
+'10':{name:'바실리 칸딘스키',nat:'러시아',life:'1866~1944',era:'20세기 초',school:'추상미술',
+ style:'알아볼 수 있는 대상 없이 원, 삼각형, 선과 색만으로 화면을 짜요.',
+ artist:'러시아 출신. 색을 보면 소리가 들렸다고 하며, 그림을 음악처럼 만들고 싶어 했어요.',
+ more:'제목 ‘구성(Composition)’은 작곡이라는 뜻도 있어요. 음악을 들을 때처럼 그림을 느껴 보라는 거예요.'},
+'11':{name:'장프랑수아 밀레',nat:'프랑스',life:'1814~1875',era:'19세기 중반',school:'사실주의(바르비종파)',
+ style:'꾸미지 않은 농부의 노동과 기도를 저녁노을의 차분한 빛 속에 담아요.',
+ artist:'프랑스 농촌 출신. 바르비종 마을에 살며 평생 시골 사람들의 삶을 그렸어요.',
+ more:'멀리 성당 종소리가 들리자 일을 멈추고 기도하는 부부예요. 그림에서도 ‘소리’가 느껴지죠.'}
+};
+const SCHOOLS=['낭만주의','바로크(네덜란드 황금시대 풍속화)','신인상주의(점묘법)','표현주의(선구)','빈 분리파(아르누보)','인상주의','후기 인상주의','추상미술','사실주의(바르비종파)'];
+function pick(arr,ans,n,seed){const rest=arr.filter(x=>x!==ans);const out=[];let k=seed;while(out.length<n-1&&rest.length){k=(k*7+3)%rest.length;out.push(rest.splice(k,1)[0])}out.splice((seed*3)%n,0,ans);return out}
+const ORIG={'01':['노럼 성, 해돋이','1845년경'],'02':['연애편지','1669~1670년경'],'03':['그랑드자트섬의 일요일 오후','1884~1886'],'04':['절규','1893'],'05':['생명의 나무','1909'],'06':['뱃놀이 일행의 점심','1880~1881'],'07':['별이 빛나는 밤','1889'],'08':['에투알(무대 위의 무용수)','1878년경'],'09':['수련 연못','1917~1919년경'],'10':['구성 VIII','1923'],'11':['만종','1857~1859']};
+/* 장소별 QR 비밀 코드: QR을 찍어야만 노래가 열려요. 바꾸면 QR도 새로 뽑아야 해요 */
+const KEYS={'01':'TQ7MX2','02':'LB4RW9','03':'GN8PZ5','04':'HD3KV6','05':'YF2CJ8','06':'MW9TS4','07':'RX5NB7','08':'PE6QH3','09':'ZK4LD9','10':'UC7GA2','11':'VJ3YW5'};
+const DEMO=false; /* 실제 운영 때 false로 바꾸면 '미리보기' 버튼이 사라져요 */
+
+/* ===== 유튜브 영상: '일부 공개' 링크를 그대로 붙여 넣어요 (비워 두면 media/03.mp4 같은 파일을 재생) ===== */
+const YT={'03':'https://youtu.be/7lWagFvnFMA','06':'https://youtu.be/EWzDkvsIP1M','09':'https://youtu.be/R46NfsJWnsg'};
+
+/* ===== 공유 저장소 Firebase: 비워 두면(null) 이 기기 안에만 저장돼요 =====
+   Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에 나오는 값을 그대로 붙여 넣어요. */
+const FIREBASE={
+  apiKey:'AIzaSyB3IPq8mvPGfhAVXD4Iv0Y1lNDt5D_zqeA',
+  authDomain:'gs-spacesound-e9a03.firebaseapp.com',
+  projectId:'gs-spacesound-e9a03',
+  storageBucket:'gs-spacesound-e9a03.firebasestorage.app',
+  messagingSenderId:'1047713716132',
+  appId:'1:1047713716132:web:336f3be59a62a1e84d5331'
+};
+const TEACHER_EMAIL=''; /* 비워 두어도 돼요: 누가 명단을 볼 수 있는지는 Firestore 보안 규칙에 넣은 이메일이 정해요 */
+function qrUrl(id){return `${baseUrl()}?s=${id}&k=${KEYS[id]}`}
+function unlock(id){const u=DB.user();if(!u)return;u.found[id]=1;DB.saveUser(u)}
+function isOpen(id){const u=DB.user();return !!(u&&(u.found[id]||u.stars[id]))}
+const PIN='1234', NEED=0.7;
+const BAD=['씨발','시발','개새','병신','ㅅㅂ','ㅂㅅ','좆','지랄','꺼져'];
+
+/* 경산고 별자리: 배경은 학교 전경 사진을 고흐 붓 터치로 바꾼 그림(campus.jpg, 1100×345)
+   별 위치(POS)와 이름표 위치(PLACES)는 그림 위 좌표예요 */
+const MAPW=1100,MAPH=345;
+const PLACES=[
+ {name:'경뫼도서관',x:470,y:24},
+ {name:'급식실',x:470,y:60},
+ {name:'느티마루',x:720,y:24},
+ {name:'3층 복도',x:700,y:100},
+ {name:'2층 복도',x:430,y:124},
+ {name:'경뫼 체육관',x:1018,y:114},
+ {name:'계단',label:'본관 계단',x:625,y:196},
+ {name:'운동장',x:250,y:254},
+ {name:'정자',x:232,y:146},
+ {name:'본관 로비',x:655,y:256}
+];
+/* 휴대폰용 세로 별자리 (명화 배경 위, 학교 사진 없이) */
+const TALL={w:400,h:480,
+ pos:{'11':[48,205],'03':[105,392],'02':[150,78],'06':[95,150],'05':[300,78],'08':[262,160],'10':[195,238],'04':[245,318],'01':[322,296],'09':[360,210],'07':[332,428]},
+ places:{'정자':[52,248],'운동장':[105,436],'경뫼도서관':[150,40],'급식실':[95,192],'느티마루':[305,40],'3층 복도':[262,202],'2층 복도':[180,280],'계단':[292,360],'경뫼 체육관':[338,252],'본관 로비':[332,462]}};
+const POS={'01':[780,150],'02':[520,60],'03':[250,292],'04':[480,168],'05':[640,52],'06':[470,90],'07':[655,222],'08':[610,96],'09':[1078,70],'10':[545,124],'11':[232,104]};
+/* ===== 저장 (미리보기: 이 기기 / 나중에 Firebase로 교체) ===== */
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DB={
+ me(){return ls.get('ss.me',null)}, setMe(m){ls.set('ss.me',m)},
+ users(){return ls.get('ss.users',{})}, saveUser(u){const a=DB.users();a[u.sid]=u;ls.set('ss.users',a);cloudUser(u)},
+ user(){const m=DB.me();if(!m)return null;return DB.users()[m.sid]||{...m,stars:{},found:{}}},
+ comments(){return ls.get('ss.cmts',[])}, saveComments(c){ls.set('ss.cmts',c)}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function spark(x,y,r){return `M${x} ${y-r} Q${x+r*.16} ${y-r*.16} ${x+r} ${y} Q${x+r*.16} ${y+r*.16} ${x} ${y+r} Q${x-r*.16} ${y+r*.16} ${x-r} ${y} Q${x-r*.16} ${y-r*.16} ${x} ${y-r}Z`}
+/* 밤의 학교: 어두운 사진 위에 교실 불빛이 차례로 켜지고 가로등이 하나씩 들어와요 */
+const LAMPS=[[96,76],[116,106],[136,136],[158,168],[292,198],[410,204],[528,208],[640,214],[752,222],[872,224],[698,262],[688,318],[818,296],[38,262],[596,252],[972,214]];
+function nightScene(k){
+  let h=`<defs><radialGradient id="lpH${k}"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".3" stop-color="#ffc96b" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><radialGradient id="lpP${k}"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><image href="night.jpg" width="${MAPW}" height="${MAPH}"/>`;
+  [0,1,2,3].forEach(g=>h+=`<image class="winl" style="animation-delay:${(.3+g*.55).toFixed(2)}s" href="night-win${g}.png" width="${MAPW}" height="${MAPH}"/>`);
+  LAMPS.forEach(([x,y],i)=>h+=`<g class="lamp" style="animation-delay:${(.6+i*.18).toFixed(2)}s"><ellipse cx="${x}" cy="${y+8}" rx="36" ry="12" fill="url(#lpP${k})"/><g class="lampf" style="animation-delay:${(i*.7%3).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="24" fill="url(#lpH${k})"/><circle cx="${x}" cy="${y}" r="3" fill="#fffbe8"/></g></g>`);
+  return h;
+}
+/* 별자리 모양: 11개 별을 한 바퀴 잇는 부드러운 고리 (선이 서로 겹치지 않는 순서) */
+const LOOP=['01','09','05','08','10','02','06','11','03','04','07'];
+function noteSVG(el,lit,opts={}){
+  const T=opts.tall,W=T?TALL.w:MAPW,H=T?TALL.h:MAPH,P=id=>T?TALL.pos[id]:POS[id];
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const on=id=>!!lit[id],gold='#ffd84a';
+  let h=`<defs><radialGradient id="gl${el.id}"><stop offset="0" stop-color="#fff7c2" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd84a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient><radialGradient id="wg${el.id}"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".35" stop-color="#dfe9ff" stop-opacity=".45"/><stop offset="1" stop-color="#dfe9ff" stop-opacity="0"/></radialGradient></defs>${T?'':nightScene(el.id)}`;
+  if(T){const r=rnd(7);for(let j=0;j<34;j++){const x=(r()*W).toFixed(0),y=(r()*H).toFixed(0),z=(1+r()*2.2).toFixed(1);h+=`<circle class="flash" style="animation-delay:${(r()*3).toFixed(2)}s;animation-duration:${(1.6+r()*2.4).toFixed(1)}s" cx="${x}" cy="${y}" r="${z}" fill="#fffbe0"/>`}}
+  const k=T?.72:1;
+  /* 정해진 별자리 모양(음표 ♬): 이어지는 별이 모두 켜진 부분만 그려지고, 11개가 다 켜지면 완성돼요 */
+  const all=SONGS.every(x=>on(x.id));
+  if(!T){
+    const sw=(all?5:3.5)*k,n=LOOP.length;
+    LOOP.forEach((id,i)=>{const nx=LOOP[(i+1)%n];if(!on(id)||!on(nx))return;
+      const p0=P(LOOP[(i-1+n)%n]),p1=P(id),p2=P(nx),p3=P(LOOP[(i+2)%n]);
+      const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+      const d=`M${p1[0]} ${p1[1]} C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`;
+      h+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="${sw+4}" stroke-linecap="round" opacity=".3"/><path class="${all?'cline':''}" d="${d}" fill="none" stroke="${gold}" stroke-width="${sw}" stroke-linecap="round"/>`});
+  }
+  SONGS.forEach((s,i)=>{const [x,y]=P(s.id);const kz=(all&&!T)?k*.55:k;
+    const dl=((i*.29)%2).toFixed(2);
+    if(on(s.id))h+=`<circle class="glow" style="animation-delay:${dl}s" cx="${x}" cy="${y}" r="${40*kz}" fill="url(#gl${el.id})"/><path class="ray" style="animation-delay:${(dl*1.7).toFixed(2)}s;animation-duration:${T?2.6:3.6}s" d="${spark(x,y,(T?54:44)*kz)}" fill="#fffbe6" opacity="0" transform="rotate(45 ${x} ${y})"/><g class="sp" style="animation-delay:${dl}s"><path d="${spark(x,y,26*kz)}" fill="#fff9d6" stroke="${gold}" stroke-width="2"/><path class="flash" style="animation-delay:${dl}s" d="${spark(x,y,13*kz)}" fill="#fff" transform="rotate(45 ${x} ${y})"/></g>`;
+    else h+=`${T?`<circle class="glow" style="animation-delay:${(i*.41%2.2).toFixed(2)}s;animation-duration:2.8s" cx="${x}" cy="${y}" r="20" fill="url(#wg${el.id})"/>`:''}<path class="tw" style="animation-delay:${(i*.37)%3}s" d="${spark(x,y,11*k)}" fill="#fff" stroke="rgba(40,60,110,.5)" stroke-width="1.5"/>`;
+  });
+    PLACES.forEach(p=>{
+    const mine=SONGS.filter(s=>s.place===p.name),full=mine.length&&mine.every(s=>on(s.id));
+    const t=p.label||p.name;
+    const [px,py]=T?TALL.places[p.name]:[p.x,p.y],fs=T?14:16.5,w=t.length*(T?15:18)+(T?22:30),hh=T?26:30;
+    h+=`<g opacity="${all?.3:1}"><rect x="${px-w/2}" y="${py-hh/2-2}" width="${w}" height="${hh}" rx="${hh/2}" fill="${full?'#ffd84a':'rgba(255,255,255,.9)'}" stroke="${full?'#c99a00':'rgba(30,50,100,.25)'}" stroke-width="1.5"/><text x="${px}" y="${py+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#1a2550" font-family="Noto Sans KR">${t}</text></g>`;
+  });
+  el.innerHTML=h;
+}
+
+/* ===== 붓 터치 그림 (고흐풍 소용돌이) ===== */
+function rnd(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+function flowA(x,y,w,h,k){const cx=w*.32,cy=h*.28,dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy)+40;return Math.atan2(dy,dx)+Math.PI/2*k+Math.sin(y/(h*.18))*.5*(1-k)+(1-k)*0}
+function strokes(ctx,w,h,cols,n,len,wid,R,k,alpha){
+  ctx.lineCap='round';
+  for(let i=0;i<n;i++){
+    let x=R()*w,y=R()*h;ctx.strokeStyle=cols[(R()*cols.length)|0];ctx.globalAlpha=alpha;ctx.lineWidth=wid*(.6+R()*.8);
+    ctx.beginPath();ctx.moveTo(x,y);
+    for(let j=0;j<len;j++){const a=flowA(x,y,w,h,k);x+=Math.cos(a)*wid*1.4;y+=Math.sin(a)*wid*1.4;ctx.lineTo(x,y)}
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function paintInto(box,pal,seed){
+  let c=box.querySelector('canvas.paint');
+  if(!c){c=document.createElement('canvas');c.className='paint';box.prepend(c)}
+  const d=Math.min(devicePixelRatio||1,2),w=box.clientWidth||300,h=box.clientHeight||300;
+  c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);
+  const R=rnd(seed*7919+13);
+  x.fillStyle=pal[0];x.fillRect(0,0,w,h);
+  strokes(x,w,h,[pal[0],pal[3],pal[2]],Math.round(w*h/260),5,Math.max(5,w/45),R,.35,.9);
+  strokes(x,w,h,[pal[1],pal[3]],Math.round(w*h/900),4,Math.max(4,w/60),R,.35,.85);
+  for(let i=0;i<3;i++){const sx=R()*w,sy=R()*h*.5,sr=w/16;
+    for(let k=4;k>0;k--){x.globalAlpha=.85;x.strokeStyle=k%2?pal[1]:'#fff6c8';x.lineWidth=sr*.18;x.setLineDash([sr*.35,sr*.2]);x.beginPath();x.arc(sx,sy,sr*k*.45,0,Math.PI*2);x.stroke()}
+    x.setLineDash([]);x.globalAlpha=1;x.fillStyle='#fff6c8';x.beginPath();x.arc(sx,sy,sr*.3,0,Math.PI*2);x.fill()}
+}
+function paintSky(){}
+let skyT;addEventListener('resize',()=>{clearTimeout(skyT);skyT=setTimeout(paintSky,200)});
+paintSky();
+
+/* ===== 공유 저장소 ===== */
+const CLOUD={on:false,db:null,auth:null,pub:[],users:[],cmts:[],subs:[],authors:{}};
+function loadScript(src){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+async function cloudInit(){
+  if(!FIREBASE)return;
+  try{
+    const v='https://www.gstatic.com/firebasejs/10.12.2/';
+    await loadScript(v+'firebase-app-compat.js');
+    await Promise.all([loadScript(v+'firebase-firestore-compat.js'),loadScript(v+'firebase-auth-compat.js')]);
+    firebase.initializeApp(FIREBASE);CLOUD.db=firebase.firestore();CLOUD.auth=firebase.auth();CLOUD.on=true;
+    CLOUD.db.collection('comments').where('ok','==',true).onSnapshot(sn=>{CLOUD.pub=sn.docs.map(d=>({id:d.id,...d.data()}));onCloud()},()=>{});
+    CLOUD.auth.onAuthStateChanged(()=>{teacherSubs();onCloud()});
+  }catch(e){console.warn('Firebase 연결 실패',e)}
+}
+const isTeacher=()=>CLOUD.on&&CLOUD.auth.currentUser&&(!TEACHER_EMAIL||CLOUD.auth.currentUser.email===TEACHER_EMAIL);
+function teacherSubs(){
+  CLOUD.subs.forEach(f=>f());CLOUD.subs=[];CLOUD.users=[];CLOUD.cmts=[];
+  if(!isTeacher())return;
+  const denied=e=>{if(e&&e.code==='permission-denied'){const em=CLOUD.auth.currentUser&&CLOUD.auth.currentUser.email;CLOUD.auth.signOut();const t=$('tErr');if(t)t.textContent=`${em||'이 계정'}은(는) 보안 규칙에 등록된 교사 계정이 아니에요.`}};
+  CLOUD.subs.push(CLOUD.db.collection('users').onSnapshot(sn=>{CLOUD.users=sn.docs.map(d=>d.data());onCloud()},denied));
+  CLOUD.subs.push(CLOUD.db.collection('commentAuthors').onSnapshot(sn=>{CLOUD.authors={};sn.docs.forEach(d=>CLOUD.authors[d.id]=d.data());onCloud()},()=>{}));
+  CLOUD.subs.push(CLOUD.db.collection('comments').onSnapshot(sn=>{CLOUD.cmts=sn.docs.map(d=>({id:d.id,...d.data()}));onCloud()},()=>{}));
+}
+function onCloud(){
+  const v=VIEWS.find(x=>$(x).classList.contains('on'));
+  if(v==='spot'&&curId)renderComments(SONGS.find(x=>x.id===curId));
+  if(v==='admin')openAdmin(true);
+  if(v==='display')openDisplay(true);
+}
+function cloudUser(u){
+  if(!CLOUD.on)return;
+  const d={sid:u.sid,name:u.name,stars:u.stars||{},found:u.found||{},quiz:u.quiz||{},order:u.order||[],doneAt:u.doneAt||''};
+  CLOUD.db.collection('users').doc(u.sid).set(d).catch(e=>console.warn(e));
+}
+function allUsers(){return CLOUD.on?(isTeacher()?CLOUD.users:[]):Object.values(DB.users())}
+function allComments(){return CLOUD.on?(isTeacher()?CLOUD.cmts:CLOUD.pub):DB.comments()}
+/* 내 화면에 보일 한마디: 공개된 것 + 아직 서버에 안 올라간 내 것 */
+function visibleComments(){
+  if(!CLOUD.on)return DB.comments();
+  const ids=new Set(CLOUD.pub.map(c=>c.id));
+  return CLOUD.pub.concat(DB.comments().filter(c=>!ids.has(c.id)));
+}
+
+/* ===== 스테이지 박스 신호 (휴대폰 ↔ 상자 속 태블릿) ===== */
+const BOX={
+  key:id=>'ss.box.'+id,
+  get(id){return CLOUD.on?CLOUD.db.collection('boxes').doc(id).get().then(d=>d.data()||{}):Promise.resolve(ls.get(BOX.key(id),{}))},
+  set(id,patch){
+    if(CLOUD.on)return CLOUD.db.collection('boxes').doc(id).set(patch,{merge:true});
+    ls.set(BOX.key(id),{...ls.get(BOX.key(id),{}),...patch});dispatchEvent(new Event('ssbox'));return Promise.resolve();
+  },
+  watch(id,cb){
+    if(CLOUD.on)return CLOUD.db.collection('boxes').doc(id).onSnapshot(d=>cb(d.data()||{}),()=>{});
+    const f=e=>{if(!e.key||e.key===BOX.key(id))cb(ls.get(BOX.key(id),{}))};
+    addEventListener('storage',f);addEventListener('ssbox',f);cb(ls.get(BOX.key(id),{}));
+    return()=>{removeEventListener('storage',f);removeEventListener('ssbox',f)};
+  }
+};
+
+/* ===== 재생기 (음원·영상·유튜브 공통) ===== */
+let MP={play(){},pause(){},playing:()=>false,stop(){}},wantPlay=false;
+/* claude.ai 미리보기 안에서는 유튜브·Firebase 같은 외부 사이트가 막혀요 */
+const PREVIEW=/claude|anthropic/.test(location.hostname);
+function ytId(v){if(!v)return '';const m=String(v).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(v)?v:'')}
+function loadYT(){
+  if(window.YT&&YT.Player)return Promise.resolve();
+  return new Promise((ok,no)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();ok()};loadScript('https://www.youtube.com/iframe_api').catch(no);setTimeout(()=>window.YT&&YT.Player?ok():no(),PREVIEW?2500:12000)});
+}
+function track(s,t,dur,playing,gap){if(playing&&t>lastT&&t-lastT<gap)listened+=t-lastT;lastT=t;if(dur>0){setProg(listened/dur);if(listened/dur>=NEED)award(s)}}
+function noMedia(s,msg){
+  if(!DEMO){$('demoBox').innerHTML=`<p class="mute" style="margin:0">${msg}</p>`;return}
+  $('demoBox').innerHTML=`<p class="mute" style="margin:0 0 8px">${msg}</p><button class="ghost" id="fake">미리보기: 끝까지 들은 것으로 하기</button>`;$('fake').onclick=()=>{setProg(1);award(s)};
+}
+function setupMedia(s){
+  const src=`media/${s.id}.${s.video?'mp4':'mp3'}`;
+  $('player').innerHTML=s.video?`<video id="med" src="${src}" controls playsinline preload="metadata"></video>`:`<audio id="med" src="${src}" controls preload="metadata"></audio>`;
+  const m=$('med');
+  m.addEventListener('timeupdate',()=>track(s,m.currentTime,m.duration,!m.paused,1.5));
+  m.addEventListener('seeking',()=>{lastT=m.currentTime});
+  m.addEventListener('ended',()=>{if(DB.user().stars[s.id])setTimeout(()=>page(4),800)});
+  m.addEventListener('error',()=>noMedia(s,s.video?'영상이 아직 연결되지 않았어요.':'음원 파일을 불러오지 못했어요.'));
+  MP={play(){const pr=m.play();if(pr&&pr.catch)pr.catch(()=>{})},pause(){m.pause()},playing:()=>!m.paused&&!m.ended,stop(){m.pause()}};
+}
+function setupYT(s){
+  $('player').innerHTML='<div class="ytwrap"><div id="ytp"></div></div>';
+  let p=null,timer=0,dead=false;
+  MP={play(){wantPlay=true;p&&p.playVideo&&p.playVideo()},pause(){wantPlay=false;p&&p.pauseVideo&&p.pauseVideo()},playing:()=>!!(p&&p.getPlayerState&&p.getPlayerState()===1),stop(){dead=true;clearInterval(timer);try{p&&p.destroy()}catch(e){}}};
+  loadYT().then(()=>{
+    if(dead)return;
+    p=new YT.Player('ytp',{videoId:ytId(YT[s.id]),playerVars:{playsinline:1,rel:0,modestbranding:1},
+      events:{onReady:()=>{if(wantPlay)p.playVideo()},onStateChange:e=>{if(e.data===0&&DB.user().stars[s.id])setTimeout(()=>page(4),800)}}});
+    timer=setInterval(()=>{if(p.getCurrentTime)track(s,p.getCurrentTime(),p.getDuration(),p.getPlayerState()===1,2.5)},1000);
+  }).catch(()=>{
+    const link=`<a href="https://youtu.be/${ytId(YT[s.id])}" target="_blank" rel="noopener">유튜브에서 열어 보기 →</a>`;
+    $('player').innerHTML=`<div class="ytwrap" style="display:grid;place-items:center;text-align:center;padding:16px"><div>${PREVIEW?'미리보기 화면에서는 유튜브가 막혀 있어요.<br>학교 주소로 올리면 여기서 바로 재생돼요.':'유튜브를 불러오지 못했어요.<br>와이파이에서 유튜브가 열리는지 확인해 주세요.'}<br><br>${link}</div></div>`;
+    noMedia(s,'');
+  });
+}
+function setupBox(s){
+  $('player').innerHTML=`<p style="margin:0 0 12px">이 노래는 <b>스테이지 박스</b>, 너만을 위한 무대에서 감상해요. 헤드셋을 쓰고 아래 버튼을 누른 뒤 박스 구멍으로 들여다보세요.</p><button id="boxGo">스테이지 박스에서 재생하기</button>`;
+  let unwatch=null,waitT=0;
+  MP={play(){},pause(){},playing:()=>false,stop(){unwatch&&unwatch();clearTimeout(waitT)}};
+  const bg=$('boxGo');
+  bg.onclick=async()=>{
+    bg.disabled=true;bg.textContent='박스를 부르는 중이에요…';
+    const cur=await BOX.get(s.id).catch(()=>({}));
+    if(cur.state==='playing'&&Date.now()-(cur.startedAt||0)<8*60000){bg.disabled=false;bg.textContent='스테이지 박스에서 재생하기';$('progTxt').textContent='다른 친구가 박스를 보고 있어요. 영상이 끝나면 다시 눌러 주세요.';return}
+    const nonce=Date.now()+'-'+Math.random().toString(36).slice(2,7);
+    unwatch&&unwatch();
+    unwatch=BOX.watch(s.id,d=>{
+      if(d.playing===nonce&&d.state==='playing'){clearTimeout(waitT);bg.textContent='박스에서 재생 중이에요…';$('progTxt').textContent='박스 구멍으로 들여다보세요. 영상이 끝나면 별이 켜져요.';setProg(.5)}
+      if(d.done===nonce){unwatch&&unwatch();unwatch=null;setProg(1);award(s)}
+      if(d.failed===nonce){unwatch&&unwatch();unwatch=null;clearTimeout(waitT);bg.disabled=false;bg.textContent='스테이지 박스에서 재생하기';setProg(0);
+        if(DEMO){$('progTxt').textContent='박스에 영상이 아직 없어 미리보기로 재생했어요.';let p=0;const t=setInterval(()=>{p+=.1;setProg(p);if(p>=1){clearInterval(t);award(s)}},300)}
+        else $('progTxt').textContent='박스 영상을 재생하지 못했어요. 선생님께 알려 주세요.'}
+    });
+    await BOX.set(s.id,{req:nonce,reqAt:Date.now()});
+    waitT=setTimeout(()=>{
+      unwatch&&unwatch();unwatch=null;bg.disabled=false;bg.textContent='스테이지 박스에서 재생하기';
+      if(DEMO){$('progTxt').textContent='박스 화면이 응답하지 않아 미리보기로 재생했어요.';let p=0;const t=setInterval(()=>{p+=.1;setProg(p);if(p>=1){clearInterval(t);award(s)}},300)}
+      else $('progTxt').textContent='박스 화면이 꺼져 있는 것 같아요. 선생님께 알려 주세요.';
+    },6000);
+  };
+}
+
+/* ===== 상자 속 태블릿 화면 (#box-06 처럼 열어 둬요) ===== */
+let boxOff=null;
+function openBoxView(id){
+  const s=SONGS.find(x=>x.id===id&&x.mode==='box');if(!s)return openHome();
+  show('boxv');
+  const idle=$('boxIdle'),stage=$('boxStage');
+  idle.innerHTML=`<img src="${artSrc(s.id)}" alt=""><h2>${(TITLE_LINES[s.id]||[s.title]).map(esc).join('<br>')}</h2><p class="mute">스테이지 박스 · 너만을 위한 무대 · No.${s.id} ${esc(s.place)}</p><button id="boxStart" style="margin-top:12px">박스 화면 켜기</button><p class="small mute" style="margin-top:10px">한 번 눌러 두면 휴대폰 신호가 올 때마다 영상이 소리와 함께 재생돼요.</p>`;
+  let last=null,playing=false,lock=null;
+  const end=async(nonce,fail)=>{playing=false;stage.classList.remove('on');stage.innerHTML='';await BOX.set(s.id,fail?{state:'idle',failed:nonce,endedAt:Date.now()}:{state:'idle',done:nonce,endedAt:Date.now()})};
+  const playFor=async nonce=>{
+    playing=true;await BOX.set(s.id,{state:'playing',playing:nonce,startedAt:Date.now()});
+    stage.classList.add('on');
+    const yid=ytId(YT[s.id]);
+    if(yid){
+      stage.innerHTML='<div id="boxYt"></div>';
+      try{await loadYT();const p=new YT.Player('boxYt',{videoId:yid,playerVars:{autoplay:1,playsinline:1,rel:0,controls:0,modestbranding:1},events:{onReady:()=>p.playVideo(),onStateChange:e=>{if(e.data===0)end(nonce)},onError:()=>end(nonce,1)}})}catch(e){end(nonce,1)}
+    }else{
+      stage.innerHTML=`<video src="media/${s.id}.mp4" autoplay playsinline></video>`;
+      const v=stage.querySelector('video');v.onended=()=>end(nonce);v.onerror=()=>end(nonce,1);
+    }
+  };
+  $('boxStart').onclick=async()=>{
+    $('boxStart').textContent='켜져 있어요 · 신호를 기다리는 중';$('boxStart').disabled=true;
+    try{document.documentElement.requestFullscreen&&await document.documentElement.requestFullscreen()}catch(e){}
+    try{lock=await navigator.wakeLock.request('screen');document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible')try{lock=await navigator.wakeLock.request('screen')}catch(e){}})}catch(e){}
+    boxOff&&boxOff();
+    boxOff=BOX.watch(s.id,d=>{
+      if(last===null){last=d.req||'';return}
+      if(d.req&&d.req!==last&&!playing&&Date.now()-(d.reqAt||0)<60000){last=d.req;playFor(d.req)}
+    });
+    await BOX.set(s.id,{state:'idle'});
+  };
+}
+
+/* ===== 화면 전환 ===== */
+const VIEWS=['intro','home','spot','admin','display','boxv'];
+function show(v){VIEWS.forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
+function route(){
+  const sp=new URLSearchParams(location.search),q=sp.get('s'),k=sp.get('k');
+  if(q&&k&&KEYS[q]===k){scanned[q]=1;try{history.replaceState(null,'',baseUrl()+'#spot-'+q)}catch(e){}}
+  let h=location.hash.slice(1)||(q?'spot-'+q:'');
+  if(DB.me())Object.keys(scanned).forEach(unlock);
+  if(h==='admin')return openAdmin();
+  if(h==='display')return openDisplay();
+  if(h.startsWith('box-'))return openBoxView(h.slice(4));
+  if(!DB.me()){
+    pending=h.startsWith('spot-')?h:pending;noteSVG($('introNote'),{});
+    const fs=pending&&SONGS.find(x=>'spot-'+x.id===pending&&scanned[x.id]),f=$('introFound');
+    if(fs){f.hidden=false;f.textContent=`${fs.place}에서 숨은 노래를 찾았어요! 학번과 이름을 넣으면 바로 들을 수 있어요.`;$('loginForm').querySelector('button').textContent='노래 들으러 가기'}
+    return show('intro')}
+  if(h.startsWith('spot-'))return openSpot(h.slice(5));
+  openHome();
+}
+let pending='';const scanned={};
+
+/* 시작 */
+$('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const sid=$('sid').value.trim(), name=$('sname').value.trim();
+  if(!/^\d{5}$/.test(sid))return $('loginErr').textContent='학번 다섯 자리를 숫자로 입력해 주세요.';
+  if(name.length<2)return $('loginErr').textContent='이름을 입력해 주세요.';
+  $('loginErr').textContent='';
+  DB.setMe({sid,name});
+  const u=DB.users()[sid]||{sid,name,stars:{},found:{}};u.name=name;DB.saveUser(u);
+  Object.keys(scanned).forEach(unlock);
+  location.hash=pending||'home';route();
+});
+
+/* 내 별자리 + 다음 노래 한 곡 */
+let skip=0,lockedTry=null;
+function openHome(){
+  const u=DB.user();$('whoHome').textContent=`${u.sid} ${u.name}`;
+  const n=Object.keys(u.stars).length;$('cnt').textContent=n;
+  noteSVG($('bigNote'),u.stars,{order:u.order});
+  requestAnimationFrame(()=>{const m=$('mapScroll');if(m&&!m.dataset.c){m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.dataset.c=1}});
+  const dc=$('doneCard'),nc=$('nextCard');
+  if(n===SONGS.length){
+    dc.classList.add('on');
+    dc.innerHTML=`<div class="serif" style="font-size:24px">경산고 별자리를 완성했어요!</div><div>${esc(u.sid)} ${esc(u.name)} · ${esc(u.doneAt||'')}</div><div class="small">이 화면을 음악 선생님께 보여 주면 선물을 받을 수 있어요.</div>`;
+    nc.hidden=true;
+  }else{
+    dc.classList.remove('on');nc.hidden=false;
+    const left=ROUTE.filter(id=>!u.stars[id]);
+    const want=lockedTry&&left.includes(lockedTry)?lockedTry:null;
+    const s=SONGS.find(x=>x.id===(want||left[skip%left.length]));
+    const note=want?'<p class="lockmsg">이 노래는 그 장소에 가서 QR을 찍어야 열려요.</p>':'';
+    nc.innerHTML=`<div class="thumb" id="nthumb"></div><div class="body">${note}<p class="lab">다음으로 찾을 노래 · ${esc(MODE[s.mode])}</p><h3>여기는 어디일까요?</h3><p>그림 속 장소를 찾아가 숨어 있는 QR을 찍어 보세요.</p><p class="hintline"><button type="button" class="linkbtn" id="clueBtn">💡 힌트 보기</button></p><div class="row"><button id="scanBtn">QR 찍고 노래 열기</button>${left.length>1?'<button class="ghost" id="skipBtn">다른 곳 먼저 찾기</button>':''}</div></div>`;
+    lockedTry=null;
+    const sb=$('skipBtn');if(sb)sb.onclick=()=>{skip++;openHome()};
+    $('scanBtn').onclick=()=>openScan(s.id);
+    $('nthumb').insertAdjacentHTML('afterbegin',`<img src="${artSrc(s.id)}" alt="찾아갈 장소의 그림" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`);
+    $('clueBtn').onclick=()=>{$('clueBtn').parentNode.innerHTML=`💡 ${esc(s.clue)}`};
+  }
+  show('home');
+}
+
+/* 노래 한 곡: 1 학교 그림 → q 명화 탐구(퀴즈) → 2 감상 → (다 들으면 자동) 4 별과 한마디 */
+let listened=0,lastT=0,curId='';
+function artCSS(p){return `radial-gradient(60% 40% at 70% 22%,${p[1]} 0,transparent 70%),radial-gradient(70% 50% at 20% 80%,${p[2]} 0,transparent 70%),repeating-linear-gradient(115deg,${p[0]} 0 14px,${p[3]}55 14px 18px,${p[0]} 18px 34px),${p[0]}`}
+function page(p){
+  document.querySelectorAll('#spot .pg').forEach(x=>x.classList.toggle('on',x.dataset.p==p));
+  const di={1:1,q:2,2:3,4:4}[p]||1;
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i+1==di));
+  if(p!=2)MP.pause();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#spot [data-go]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.go)));
+function openSpot(id){
+  const s=SONGS.find(x=>x.id===id);if(!s)return openHome();
+  if(!isOpen(id)){lockedTry=id;try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(e){}return openHome()}
+  const u=DB.user();
+  curId=id;listened=0;lastT=0;skip=0;
+  $('whoSpot').textContent=`${u.sid} ${u.name}`;
+  $('art').innerHTML=`<img src="${artSrc(s.id)}" alt="${esc(s.place)} 그림"><div class="cap" id="artCap"></div>`;$('art2').innerHTML=`<img src="${artSrc(s.id)}" alt="">`;
+  const o=ORIG[s.id]||['',''];
+  $('schoolCap').innerHTML=`<b>우리 학교 · ${esc(s.place)}</b>`;
+  $('origCap').innerHTML=`<b>${esc(s.painter)}</b>「${esc(o[0])}」, ${esc(o[1])}`;
+  $('origArt').innerHTML=`<img src="art/orig-${s.id}.jpg" alt="${esc(s.painter)}「${esc(o[0])}」" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'원작 명화 이미지 자리'}))">`;
+  $('artCap').textContent=s.place;
+  $('spMeta').textContent=`No.${s.id} · ${s.place} ${s.where}`;
+  setTitle($('spTitle'),s);
+  $('spSpace').textContent=SPACE[s.id]||'';
+  $('spSinger').textContent=`노래 ${s.singer} · 원곡 ${s.orig}`;
+  $('spReason').textContent=s.reason;
+  $('spSign').textContent=`— ${s.singer.replace(/\s*·\s*/g,', ')}`;
+  $('playTitle').textContent=`${s.title} · ${s.singer}`;
+  const had=!!u.stars[id];
+  setProg(had?1:0);
+  $('progTxt').textContent=had?'이미 별을 받은 노래예요. 다시 들어도 좋아요.':(s.mode==='box'?'박스 속 영상이 끝나면 별이 켜져요.':'70% 이상 들으면 별이 켜지고 다음 장으로 넘어가요.');
+  $('demoBox').innerHTML='';
+  MP.stop();wantPlay=false;
+  if(s.mode==='box')setupBox(s);
+  else if(s.video&&ytId(YT[s.id]))setupYT(s);
+  else setupMedia(s);
+  $('playbox').hidden=true;$('listenBtn').hidden=false;
+  fillGot(s);renderComments(s);openQuiz(s);
+  page(1);show('spot');
+}
+function openQuiz(s){
+  const a=ART[s.id],o=ORIG[s.id]||['',''],u=DB.user();u.quiz=u.quiz||{};
+  const solved=!!u.quiz[s.id];
+  $('qArt').innerHTML=`<img src="art/orig-${s.id}.jpg" alt="명화">`;
+  const names=SONGS.map(x=>ART[x.id].name);
+  const Q=[{q:'이 그림을 그린 화가는 누구일까요?',opts:pick(names,a.name,4,+s.id),ans:a.name}];
+  let qi=0,miss=0;
+  const done=()=>{
+    $('qBox').style.display='none';
+    $('qReveal').innerHTML=`<span class="badge">정답이에요</span><h3>${esc(a.name)}</h3><p style="margin-top:2px">「${esc(o[0])}」, ${esc(o[1])}</p><div class="small mute">${esc(a.nat)} · ${esc(a.school)}</div>`;
+    $('qReveal').classList.add('on');$('qNext').style.display='';$('qSkip').style.display='none';
+  };
+  const ask=()=>{
+    const q=Q[qi];
+    $('qBox').innerHTML=`<h3>${q.q}</h3><div class="opts">${q.opts.map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div><p class="qmsg mute" id="qMsg">네 명 중 한 명을 골라 보세요.</p>`;
+    $('qBox').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      if(b.textContent===q.ans){
+        b.classList.add('ok');$('qBox').querySelectorAll('.opts button').forEach(x=>x.disabled=true);
+        $('qMsg').textContent='정답이에요!';
+        setTimeout(()=>{qi++;if(qi<Q.length)ask();else{const v=DB.user();v.quiz=v.quiz||{};if(!v.quiz[s.id]){v.quiz[s.id]=miss+1;DB.saveUser(v)}done()}},700);
+      }else{miss++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');b.disabled=true;$('qMsg').textContent='아니에요. 그림의 붓질과 색을 다시 보고 골라 보세요.'}
+    });
+  };
+  $('qReveal').classList.remove('on');$('qBox').style.display='';
+  $('qNext').style.display='none';
+  $('qSkip').style.display='none';ask();
+}
+$('listenBtn').addEventListener('click',()=>{
+  $('listenBtn').hidden=true;const pb=$('playbox');pb.hidden=false;
+  pb.scrollIntoView({behavior:'smooth',block:'center'});
+  MP.play();
+});
+/* 학교 장소 그림 파일 (10번 2층 복도는 jpg) */
+const ART_EXT=new Proxy({},{get:()=> 'jpg'});
+function artSrc(id){return `art/${id}.${ART_EXT[id]||'png'}`}
+/* 공간 소개 (곡 첫 화면) */
+const SPACE={"01": "본관 2층과 3층을 잇는 계단이에요. 커다란 창으로 햇빛이 가득 들어와, 오르내릴 때마다 빛 속을 걷게 되는 곳이지요.", "02": "후관에 있는 경뫼도서관이에요. 책장 넘기는 소리만 들리는, 학교에서 가장 조용한 공간이지요.", "03": "운동장 스탠드 앞이에요. 체육 시간과 점심시간, 체육대회 날마다 함성과 응원이 가득 차는 곳이지요.", "04": "본관 1층에서 2층으로 오르는 계단이에요. 등교하자마자 밟게 되는, 하루의 시작이 지나가는 곳이지요.", "05": "후관 4층 독서실 느티마루예요. 시험 기간이면 밤늦게까지 불이 꺼지지 않고, 친구들이 서로의 곁을 지키는 곳이지요.", "06": "급식실 입구예요. 줄을 서서 기다리며 수다를 떨고, 하루 중 가장 시끌벅적하게 웃는 곳이지요.", "07": "본관 1층 로비예요. 아침에는 하루를 시작하며, 늦은 밤에는 하루를 마치며 모두가 지나가는 곳이지요.", "08": "본관 3층 복도예요. 교실 문 사이로 친구들의 모습을 스치듯 바라보게 되는 긴 길이지요.", "09": "경뫼 체육관 입구예요. 매일 같은 자리에서 땀 흘리며 연습하는 친구들의 숨소리가 가득한 곳이지요.", "10": "본관 2층 복도예요. 쉬는 시간 종이 울리면 웃음소리와 발소리가 한꺼번에 쏟아지는 곳이지요.", "11": "정자 곁 소나무 아래예요. 바쁜 하루 중에 잠시 앉아 숨을 고르며 쉬어 가는 학교의 쉼터지요."};
+/* 곡 제목: 단어 중간에서 끊기지 않게, 긴 제목은 정해 둔 곳에서 두 줄로 */
+const TITLE_LINES={'03':['브라보','마이 라이프'],'07':['좋은 밤','좋은 꿈']};
+function setTitle(el,s){
+  el.innerHTML=(TITLE_LINES[s.id]||[s.title]).map(t=>`<span style="display:block;white-space:nowrap">${esc(t)}</span>`).join('');
+  el.style.fontSize='';
+  const fit=()=>{if(!el.offsetParent)return;let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
+    while(n++<30&&[...el.children].some(c=>c.scrollWidth>el.clientWidth)){fs*=.94;el.style.fontSize=fs+'px'}};
+  requestAnimationFrame(fit);setTimeout(fit,300);if(document.fonts)document.fonts.ready.then(fit);
+}
+function setProg(r){$('prog').style.width=Math.min(100,r*100)+'%'}
+function fillGot(s){
+  const u=DB.user(),n=Object.keys(u.stars).length;
+  noteSVG($('smallNote'),DB.user().stars,{order:DB.user().order});
+  $('gotBig').textContent=n===SONGS.length?'★ 경산고 별자리 완성!':'★ 별 하나가 켜졌어요';
+  $('gotSub').textContent=n===SONGS.length?'11곡을 모두 들었어요. 완주 인증 화면을 확인하세요.':`지금까지 ${n} / ${SONGS.length}`;
+  $('nextBtn').textContent=n===SONGS.length?'완주 인증 보러 가기 →':'다음 노래 찾으러 가기 →';
+}
+function award(s){
+  const u=DB.user();if(u.stars[s.id])return;
+  u.stars[s.id]=new Date().toLocaleString('ko-KR');u.order=(u.order||Object.keys(u.stars).filter(k=>k!==s.id)).concat(s.id);
+  if(Object.keys(u.stars).length===SONGS.length)u.doneAt=new Date().toLocaleString('ko-KR');
+  DB.saveUser(u);
+  $('progTxt').textContent='★ 별이 켜졌어요! 곧 다음 장으로 넘어가요.';
+  fillGot(s);
+  setTimeout(()=>{if(!MP.playing()||s.mode==='box')page(4);else $('progTxt').innerHTML='★ 별이 켜졌어요! 노래가 끝나면 다음 장으로 넘어가요. <button class="ghost" id="skipNow" style="margin-top:8px">지금 넘어가기</button>';const k=$('skipNow');if(k)k.onclick=()=>page(4)},1500);
+}
+
+/* QR 찍기 */
+let camStream=null,scanLoop=0,scanFor='';
+function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+function handleCode(text){
+  let id='',k='';
+  try{const u=new URL(text);id=u.searchParams.get('s')||'';k=u.searchParams.get('k')||''}catch(e){}
+  if(!id||KEYS[id]!==k){$('scanMsg').textContent='공간 사운드 프로젝트 QR이 아니에요. 다시 찍어 주세요.';return false}
+  closeScan();unlock(id);location.hash='spot-'+id;return true;
+}
+async function openScan(id){
+  scanFor=id;$('scan').hidden=false;$('scanMsg').textContent='그 장소의 QR을 노란 네모 안에 맞춰 주세요.';
+  $('scanDemo').innerHTML=DEMO?'<button class="ghost" id="fakeScan">미리보기: 이 장소 QR 찍은 것으로 하기</button>':'';
+  const f=$('fakeScan');if(f)f.onclick=()=>handleCode(qrUrl(scanFor));
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const v=$('cam');v.srcObject=camStream;await v.play();
+    const det=('BarcodeDetector' in window)?new BarcodeDetector({formats:['qr_code']}):null;
+    if(!det)await loadJsQR();
+    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    const tick=async()=>{
+      if($('scan').hidden)return;
+      if(v.readyState>=2){
+        try{
+          if(det){const r=await det.detect(v);if(r[0]&&handleCode(r[0].rawValue))return}
+          else{cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);const d=cx.getImageData(0,0,cv.width,cv.height);const r=jsQR(d.data,d.width,d.height);if(r&&handleCode(r.data))return}
+        }catch(e){}
+      }
+      scanLoop=requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(e){
+    $('scanMsg').textContent='카메라를 켤 수 없어요. 휴대폰 기본 카메라로 그 장소의 QR을 찍어도 노래가 열려요.';
+  }
+}
+function closeScan(){$('scan').hidden=true;cancelAnimationFrame(scanLoop);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+$('scanClose').addEventListener('click',closeScan);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scan').hidden)closeScan()});
+
+/* 댓글: 화면 안을 떠다니는 말풍선 */
+let floatRAF=0;
+function renderComments(s,popId){
+  const me=DB.me()||{}, all=visibleComments().filter(c=>c.song===s.id&&(c.ok||c.sid===me.sid)).slice(-24);
+  const box=$('cmtList');cancelAnimationFrame(floatRAF);
+  if(!all.length){box.innerHTML='<div class="empty">첫 번째 한마디를 남겨 주세요. 남긴 말이 여기서 떠다녀요.</div>';return}
+  const myIds=new Set(DB.comments().filter(c=>c.sid&&c.sid===me.sid).map(c=>c.id));
+  box.innerHTML=all.map(c=>{const mine=myIds.has(c.id);return `<div class="bub${mine?' mine':''}${c.ok?'':' wait'}${c.id===popId?' pop':''}">${esc(c.text)}<small>${esc(c.by||((c.name||'').slice(0,1)+'○○'))}${c.ok?'':' · 승인 대기'}</small></div>`}).join('');
+  const W=()=>box.clientWidth,H=()=>box.clientHeight;
+  const bs=[...box.children].map((el,i)=>{
+    const w=el.offsetWidth||120,h=el.offsetHeight||40,newb=all[i].id===popId;
+    const sp=.25+Math.random()*.35,ang=Math.random()*Math.PI*2;
+    return {el,w,h,x:newb?(W()-w)/2:Math.random()*Math.max(1,W()-w),y:newb?(H()-h)/2:Math.random()*Math.max(1,H()-h),vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp};
+  });
+  const step=()=>{
+    if(!box.isConnected||!box.offsetParent){floatRAF=requestAnimationFrame(step);return}
+    const w0=W(),h0=H();
+    bs.forEach(b=>{b.x+=b.vx;b.y+=b.vy;
+      if(b.x<0){b.x=0;b.vx=Math.abs(b.vx)}if(b.x>w0-b.w){b.x=Math.max(0,w0-b.w);b.vx=-Math.abs(b.vx)}
+      if(b.y<0){b.y=0;b.vy=Math.abs(b.vy)}if(b.y>h0-b.h){b.y=Math.max(0,h0-b.h);b.vy=-Math.abs(b.vy)}
+      b.el.style.transform=`translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`});
+    floatRAF=requestAnimationFrame(step);
+  };
+  step();
+}
+/* 쓰지 말아야 할 말: 띄어쓰기·기호를 빼고 검사 */
+const BADW=['씨발','시발','씨바','씨팔','시팔','쓰발','ㅆㅂ','ㅅㅂ','ㅆ발','ㅅ발','씹','병신','븅신','빙신','ㅂㅅ','ㅄ','개새','개색','개세끼','개쉑','개같','좆','존나','졸라','좃','지랄','ㅈㄹ','꺼져','닥쳐','미친놈','미친년','미친새','미친것','또라이','등신','새끼','쌔끼','색히','ㅅㄲ','엿먹','느금','니애미','니엄마','니미','애미','애비','썅','쌍놈','쌍년','염병','뒤져','fuck','shit','bitch','sibal','tlqkf','qudtls',
+  '음치','박치','못생','노잼','재미없','개노잼','구려','구리다','최악','듣기싫','토나','역겹','찐따','한심','쓰레기','못부르','못하네','못한다','노답','극혐','혐오스','귀아파','귀썩','소음같','병맛','발성구','실력없','별로네','잼민','꼴불견','오글거려','어이없'];
+function badWord(t){const n=String(t).toLowerCase().replace(/[\s\d~!@#$%^&*()_+\-=\[\]{};:'",.<>/?\\|`·…]/g,'');return BADW.find(w=>n.includes(w))}
+function warnBad(){
+  const old=document.querySelector('.warn');old&&old.remove();
+  const w=document.createElement('div');w.className='warn';w.setAttribute('role','alert');
+  w.innerHTML='<b>⚠ 고운 말을 써 주세요</b>거친 말이나 친구를 깎아내리는 말이 들어 있어서 지웠어요.<br>함께 노래한 친구들이 보는 공간이에요.';
+  document.body.appendChild(w);setTimeout(()=>w.remove(),2600);
+  const i=$('cmtIn');i.value='';i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');i.focus();
+}
+$('cmtIn').addEventListener('input',()=>{if(badWord($('cmtIn').value))warnBad()});
+$('emos').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const i=$('cmtIn'),v=i.value,a=i.selectionStart??v.length,z=i.selectionEnd??v.length,t=b.dataset.e;
+  if((v.length+t.length)>80)return;i.value=v.slice(0,a)+t+v.slice(z);const c=a+t.length;try{i.setSelectionRange(c,c)}catch(_){}i.focus()});
+$('cmtForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('cmtIn').value.trim();
+  if(!t)return $('cmtErr').textContent='한마디를 입력해 주세요.';
+  if(badWord(t))return warnBad();
+  $('cmtErr').textContent='';
+  const me=DB.me(),c=DB.comments();
+  /* 자동 승인: 걸러지는 말이 없으면 바로 모두에게 보여요 */
+  const cm={id:Date.now()+'-'+me.sid,song:curId,sid:me.sid,name:me.name,by:me.name.slice(0,1)+'○○',text:t,ok:true,at:new Date().toLocaleString('ko-KR')};
+  c.push(cm);DB.saveComments(c);$('cmtIn').value='';$('cmtIn').classList.remove('bad');
+  if(CLOUD.on){
+    /* 공개 문서에는 '김○○'만, 학번·이름은 교사만 읽는 곳에 따로 */
+    CLOUD.db.collection('comments').doc(cm.id).set({song:cm.song,by:cm.by,text:cm.text,ok:true,at:cm.at}).catch(()=>$('cmtErr').textContent='저장하지 못했어요. 와이파이를 확인하고 다시 남겨 주세요.');
+    CLOUD.db.collection('commentAuthors').doc(cm.id).set({sid:cm.sid,name:cm.name,song:cm.song}).catch(()=>{});
+  }
+  renderComments(SONGS.find(x=>x.id===curId),cm.id);
+});
+$('cmtIn').addEventListener('input',()=>$('cmtErr').textContent='');
+
+/* 교사용 */
+let adminOk=false;
+function openAdmin(keep){
+  $('pinBox').hidden=adminOk;$('adminBody').hidden=!adminOk;
+  const tl=$('teacherLogin');
+  if(tl){tl.hidden=!(adminOk&&CLOUD.on&&!isTeacher());}
+  if(CLOUD.on)$('modeNote').textContent=isTeacher()?'공유 저장소에 연결되어 있어요. 모든 학생의 기록이 실시간으로 모여요.':'공유 저장소에 연결되어 있어요. 교사 로그인을 하면 명단과 한마디가 보여요.';
+  if(adminOk)renderAdmin();
+  if(!keep||!$('admin').classList.contains('on'))show('admin');
+}
+$('pinForm').addEventListener('submit',e=>{e.preventDefault();if($('pin').value===PIN){adminOk=true;openAdmin()}else{$('pin').value='';$('pin').placeholder='비밀번호가 달라요'}});
+$('gLogin').addEventListener('click',()=>{if(!CLOUD.on)return;
+  CLOUD.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{
+    if(TEACHER_EMAIL&&r.user.email!==TEACHER_EMAIL){$('tErr').textContent=`${r.user.email} 은(는) 등록된 교사 계정이 아니에요.`;CLOUD.auth.signOut()}else $('tErr').textContent='';
+  }).catch(e=>$('tErr').textContent='로그인하지 못했어요. ('+(e.code||e.message)+')')});
+function baseUrl(){return location.href.split('#')[0].split('?')[0]}
+function renderAdmin(){
+  const us=allUsers().slice().sort((a,b)=>Object.keys(b.stars).length-Object.keys(a.stars).length);
+  $('doneRows').innerHTML=us.length?us.map(u=>`<tr><td>${esc(u.sid)}</td><td>${esc(u.name)}</td><td>${Object.keys(u.stars).length} / 11</td><td>${Object.keys(u.quiz||{}).length} / 11</td><td>${esc(u.doneAt||'-')}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">아직 기록이 없어요.</td></tr>';
+  const cs=allComments().slice().sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  $('modList').innerHTML=cs.length?cs.map(c=>`<div class="cmt"><div class="by">No.${esc(c.song)} · ${esc(c.sid||(CLOUD.authors[c.id]||{}).sid||'')} ${esc(c.name||(CLOUD.authors[c.id]||{}).name||c.by||'')} · ${esc(c.at||'')}</div>${esc(c.text)}<div class="row" style="margin-top:8px">${c.ok?'<span class="small" style="color:var(--star)">승인됨</span>':`<button data-ok="${esc(c.id)}">승인</button>`}<button class="ghost" data-del="${esc(c.id)}">삭제</button></div></div>`).join(''):'<div class="small mute">아직 댓글이 없어요.</div>';
+  const q=$('qrs');q.innerHTML='';
+  SONGS.forEach(s=>{const d=document.createElement('div');const box=document.createElement('div');d.appendChild(box);d.insertAdjacentHTML('beforeend',`<b>No.${s.id}</b><br>${esc(s.place)} · ${MODE[s.mode]}`);q.appendChild(d);
+    if(window.QRCode)new QRCode(box,{text:qrUrl(s.id),width:180,height:180,correctLevel:QRCode.CorrectLevel.H})});
+}
+$('modList').addEventListener('click',e=>{
+  const ok=e.target.dataset.ok,del=e.target.dataset.del;if(!ok&&!del)return;
+  if(CLOUD.on){
+    if(!isTeacher())return;
+    const ref=CLOUD.db.collection('comments').doc(ok||del);
+    /* 승인하면 학번·이름은 지우고 '김○○'만 남겨요 */
+    (ok?ref.update({ok:true,sid:firebase.firestore.FieldValue.delete(),name:firebase.firestore.FieldValue.delete()}):ref.delete().then(()=>CLOUD.db.collection('commentAuthors').doc(del).delete())).catch(e=>alert('처리하지 못했어요: '+e.message));
+    return;
+  }
+  let c=DB.comments();
+  if(ok)c=c.map(x=>x.id===ok?{...x,ok:true}:x);
+  if(del)c=c.filter(x=>x.id!==del);
+  DB.saveComments(c);renderAdmin();
+});
+$('copyCsv').addEventListener('click',async()=>{
+  const rows=allUsers().filter(u=>Object.keys(u.stars).length===SONGS.length).map(u=>[u.sid,u.name,u.doneAt].join('\t'));
+  const txt=['학번\t이름\t완주 시각',...rows].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent=`완주자 ${rows.length}명을 복사했어요.`}catch(e){$('copyMsg').textContent='복사가 막혀 있어요. 표를 직접 선택해 복사해 주세요.'}
+});
+
+/* 중앙현관 화면 */
+function fit(){const s=$('stage');const k=Math.min(innerWidth/1138,innerHeight/640,1.6);s.style.transform=`scale(${k})`}
+function openDisplay(keep){
+  const us=allUsers();
+  const done=us.filter(u=>Object.keys(u.stars).length===SONGS.length).length;
+  $('dispDone').textContent=done;
+  const lit={};us.forEach(u=>Object.assign(lit,u.stars));
+  noteSVG($('dispNote'),lit);
+  const ms=allComments().filter(c=>c.ok);
+  const list=ms.length?ms:[{song:'05',text:'승인된 한마디가 여기에 흘러가요',name:'미'}];
+  const html=list.map(c=>{const s=SONGS.find(x=>x.id===c.song);return `<div class="m"><span>No.${esc(c.song)} ${esc(s?s.title:'')}</span>${esc(c.text)}</div>`}).join('');
+  $('dispMsgs').innerHTML=html+html;
+  if(keep&&$('display').classList.contains('on'))return;
+  $('dispQr').innerHTML='';if(window.QRCode)new QRCode($('dispQr'),{text:baseUrl(),width:106,height:106,correctLevel:QRCode.CorrectLevel.H});
+  show('display');fit();
+}
+addEventListener('resize',()=>{if($('display').classList.contains('on'))fit()});
+/* 배경 밤하늘 별 */
+(()=>{const r=rnd(11);let h='';
+  for(let j=0;j<170;j++){const x=(r()*1000).toFixed(0),y=(r()*1600).toFixed(0),z=(r()<.85?.8+r()*1.4:2.2+r()*1.6).toFixed(1);
+    h+=`<circle class="flash" style="animation-delay:${(r()*4).toFixed(2)}s;animation-duration:${(2+r()*3.5).toFixed(1)}s" cx="${x}" cy="${y}" r="${z}" fill="${r()<.2?'#ffe7a3':'#ffffff'}"/>`}
+  for(let j=0;j<9;j++){const x=r()*1000,y=r()*1600;
+    h+=`<path class="ray" style="animation-delay:${(r()*5).toFixed(2)}s;animation-duration:${(3.5+r()*3).toFixed(1)}s" d="${spark(x,y,10+r()*8)}" fill="#fffbe6"/>`}
+  $('skyStars').innerHTML=h})();
+addEventListener('hashchange',route);
+route();
+cloudInit();
+}
+</script>
+</body>
+</html>
