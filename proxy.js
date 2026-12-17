@@ -13,11 +13,11 @@ function inRange(ip, rule) {
 }
 
 const BLOCK = ip => `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>공간 사운드 프로젝트</title>
+<title>경뫼 공간 사운드 프로젝트</title>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1a3f;color:#eef1fb;font-family:system-ui,sans-serif;text-align:center;padding:24px">
 <div><div style="font-size:48px">📶</div>
 <h1 style="font-size:22px;margin:12px 0">학교 와이파이에 연결해 주세요</h1>
-<p style="line-height:1.7;color:#a9b6dc">[공간 사운드 프로젝트]는 경산고 교내 와이파이에서만 열려요.<br>와이파이를 연결한 뒤 QR을 다시 찍어 주세요.</p><p style="font-size:12px;color:#6f7ca6">접속 주소 ${ip||'알 수 없음'}</p></div></body></html>`;
+<p style="line-height:1.7;color:#a9b6dc">[경뫼 공간 사운드 프로젝트]는 경산고 교내 와이파이에서만 열려요.<br>와이파이를 연결한 뒤 QR을 다시 찍어 주세요.</p><p style="font-size:12px;color:#6f7ca6">접속 주소 ${ip||'알 수 없음'}</p></div></body></html>`;
 
 export default function proxy(request) {
   const url = new URL(request.url);
