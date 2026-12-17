@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>공간 사운드 프로젝트</title>
+<title>경뫼 공간 사운드 프로젝트</title>
 <meta name="claude:search" content="교내 곳곳에 숨겨진 노래를 찾아 듣는 음악 전시 웹앱입니다. QR을 찍어 명화 스타일 그림과 선곡 이유를 보고 노래를 끝까지 들으면 별이 하나씩 켜지고, 11곡을 모두 들으면 학교 지도 위 별자리가 완성됩니다. 밤하늘 같은 짙은 파랑과 노란 별빛의 화면이며, 댓글, 교사용 완주자 명단, 현관 전광판 화면을 함께 갖춘 스탬프 투어입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@ a{color:var(--accent)}
 <!-- 시작 -->
 <style>
 #intro .hero{padding:24px 0 8px}
-#intro h1{font-size:52px;margin:10px 0 12px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+#intro h1{font-size:clamp(28px,8.4vw,52px);white-space:nowrap;margin:10px 0 12px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
 #intro form{display:grid;gap:12px;margin-top:22px;border-radius:20px;padding:20px}
 #intro .err{color:#ffb4a8;font-size:14px;min-height:1em}
 </style>
@@ -71,7 +71,7 @@ a{color:var(--accent)}
   <div class="wrap">
     <div class="hero">
       <svg id="introNote" viewBox="0 0 1100 345" style="width:100%;height:auto;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.35)" aria-hidden="true"></svg>
-      <h1>공간 사운드<br>프로젝트</h1>
+      <h1>[경뫼 공간 사운드<br>프로젝트]</h1>
       <p class="mute">학교 곳곳에 코랄 친구들의 노래 11곡이 숨어 있어요. 그림 속 QR을 찾아 노래를 끝까지 들으면 별이 하나씩 켜지고, 모두 들으면 별자리가 완성돼요.</p>
     </div>
     <p class="lockmsg" id="introFound" hidden></p>
@@ -89,7 +89,7 @@ a{color:var(--accent)}
 <style>
 #home h2{font-size:24px;margin:4px 0 6px;text-shadow:0 2px 16px rgba(0,0,0,.6)}
 #home .top{flex-wrap:wrap;align-items:flex-end}
-#home .brand{font-size:clamp(26px,8.4vw,40px);white-space:nowrap;line-height:1.1;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#home .brand{font-size:clamp(20px,6.4vw,40px);white-space:nowrap;line-height:1.1;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 .mapcard{padding:8px 0 4px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
 
 .count{font-family:'Gowun Batang',serif;font-size:20px;margin-top:4px;padding:6px 18px;border-radius:99px;background:rgba(12,22,56,.6);border:1px solid rgba(246,213,92,.35)}
@@ -109,7 +109,7 @@ a{color:var(--accent)}
 </style>
 <section id="home" class="view">
   <div class="wrap">
-    <div class="top"><a class="brand" href="#home">[공간 사운드 프로젝트]</a><span class="who" id="whoHome"></span></div>
+    <div class="top"><a class="brand" href="#home">[경뫼 공간 사운드 프로젝트]</a><span class="who" id="whoHome"></span></div>
     <h2>나의 경산고 별자리</h2>
     <p class="mute" style="margin:0 0 14px">경산고등학교에는 저마다의 별을 찾아 자기만의 빛을 꿈꾸는 아이들이 모여 있습니다. 하루의 대부분을 보내는 학교 곳곳이 지금 그 아이들이 직접 부른 노래와 명화로 채워져 있습니다. 숨어 있는 11곳을 찾아 노래를 들을 때마다 그 자리에 별이 켜지고, 여러분이 걸어간 순서대로 별이 이어져 나만의 경산고 별자리가 완성됩니다.</p>
     <div class="mapcard">
@@ -324,7 +324,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 </style>
 <section id="admin" class="view">
   <div class="wrap">
-    <div class="top"><a class="brand" href="#home">공간 사운드 프로젝트</a><span class="who">교사용</span></div>
+    <div class="top"><a class="brand" href="#home">[경뫼 공간 사운드 프로젝트]</a><span class="who">교사용</span></div>
     <h2>운영 화면</h2>
     <div id="pinBox" class="panel">
       <form id="pinForm" class="row"><input id="pin" type="password" inputmode="numeric" placeholder="관리 비밀번호 (미리보기: 1234)" style="flex:1 1 200px"><button>열기</button></form>
@@ -393,7 +393,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
   <div class="stage" id="stage" style="position:relative">
     <div><svg id="dispNote" viewBox="0 0 1100 345" width="1058" style="border-radius:14px"></svg></div>
     <div>
-      <h1>공간 사운드 프로젝트</h1>
+      <h1>[경뫼 공간 사운드 프로젝트]</h1>
       <p class="lead">학교 곳곳에 숨은 코랄의 노래 11곡을 찾아 우리 학교 별자리를 완성하세요</p>
       <div class="big">경산고 별자리를 완성한 친구 <b id="dispDone">0</b>명</div>
       <div class="msgs"><div class="track" id="dispMsgs"></div></div>
@@ -529,7 +529,7 @@ const PLACES=[
  {name:'급식실',x:470,y:60},
  {name:'느티마루',x:720,y:24},
  {name:'3층 복도',x:700,y:100},
- {name:'2층 복도',x:430,y:124},
+ {name:'2층 복도',x:560,y:142},
  {name:'경뫼 체육관',x:1018,y:114},
  {name:'계단',label:'본관 계단',x:625,y:196},
  {name:'운동장',x:250,y:254},
@@ -540,7 +540,7 @@ const PLACES=[
 const TALL={w:400,h:480,
  pos:{'11':[48,205],'03':[105,392],'02':[150,78],'06':[95,150],'05':[300,78],'08':[262,160],'10':[195,238],'04':[245,318],'01':[322,296],'09':[360,210],'07':[332,428]},
  places:{'정자':[52,248],'운동장':[105,436],'경뫼도서관':[150,40],'급식실':[95,192],'느티마루':[305,40],'3층 복도':[262,202],'2층 복도':[180,280],'계단':[292,360],'경뫼 체육관':[338,252],'본관 로비':[332,462]}};
-const POS={'01':[780,150],'02':[520,60],'03':[250,292],'04':[480,168],'05':[640,52],'06':[470,90],'07':[655,222],'08':[610,96],'09':[1078,70],'10':[545,124],'11':[232,104]};
+const POS={'01':[780,150],'02':[520,60],'03':[250,292],'04':[480,168],'05':[640,52],'06':[470,90],'07':[655,222],'08':[610,96],'09':[1078,70],'10':[648,142],'11':[232,104]};
 /* ===== 저장 (미리보기: 이 기기 / 나중에 Firebase로 교체) ===== */
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DB={
@@ -562,7 +562,7 @@ function nightScene(k){
   return h;
 }
 /* 별자리 모양: 11개 별을 한 바퀴 잇는 부드러운 고리 (선이 서로 겹치지 않는 순서) */
-const LOOP=['01','09','05','08','10','02','06','11','03','04','07'];
+const LOOP=['01','09','05','08','02','06','11','03','04','10','07'];
 function noteSVG(el,lit,opts={}){
   const T=opts.tall,W=T?TALL.w:MAPW,H=T?TALL.h:MAPH,P=id=>T?TALL.pos[id]:POS[id];
   el.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -957,7 +957,7 @@ function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((ok,no)=>{c
 function handleCode(text){
   let id='',k='';
   try{const u=new URL(text);id=u.searchParams.get('s')||'';k=u.searchParams.get('k')||''}catch(e){}
-  if(!id||KEYS[id]!==k){$('scanMsg').textContent='공간 사운드 프로젝트 QR이 아니에요. 다시 찍어 주세요.';return false}
+  if(!id||KEYS[id]!==k){$('scanMsg').textContent='경뫼 공간 사운드 프로젝트 QR이 아니에요. 다시 찍어 주세요.';return false}
   closeScan();unlock(id);location.hash='spot-'+id;return true;
 }
 async function openScan(id){
@@ -996,7 +996,7 @@ function renderComments(s,popId){
   const box=$('cmtList');cancelAnimationFrame(floatRAF);
   if(!all.length){box.innerHTML='<div class="empty">첫 번째 한마디를 남겨 주세요. 남긴 말이 여기서 떠다녀요.</div>';return}
   const myIds=new Set(DB.comments().filter(c=>c.sid&&c.sid===me.sid).map(c=>c.id));
-  box.innerHTML=all.map(c=>{const mine=myIds.has(c.id);return `<div class="bub${mine?' mine':''}${c.ok?'':' wait'}${c.id===popId?' pop':''}">${esc(c.text)}<small>${esc(c.by||((c.name||'').slice(0,1)+'○○'))}${c.ok?'':' · 승인 대기'}</small></div>`}).join('');
+  box.innerHTML=all.map(c=>{const mine=myIds.has(c.id);return `<div class="bub${mine?' mine':''}${c.ok?'':' wait'}${c.id===popId?' pop':''}">${esc(c.text)}<small>${esc(c.by||((c.name||'').slice(0,1)+'○○'))}${c.ok?'':' · 올리는 중'}</small></div>`}).join('');
   const W=()=>box.clientWidth,H=()=>box.clientHeight;
   const bs=[...box.children].map((el,i)=>{
     const w=el.offsetWidth||120,h=el.offsetHeight||40,newb=all[i].id===popId;
@@ -1067,7 +1067,7 @@ function renderAdmin(){
   const us=allUsers().slice().sort((a,b)=>Object.keys(b.stars).length-Object.keys(a.stars).length);
   $('doneRows').innerHTML=us.length?us.map(u=>`<tr><td>${esc(u.sid)}</td><td>${esc(u.name)}</td><td>${Object.keys(u.stars).length} / 11</td><td>${Object.keys(u.quiz||{}).length} / 11</td><td>${esc(u.doneAt||'-')}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">아직 기록이 없어요.</td></tr>';
   const cs=allComments().slice().sort((a,b)=>String(b.id).localeCompare(String(a.id)));
-  $('modList').innerHTML=cs.length?cs.map(c=>`<div class="cmt"><div class="by">No.${esc(c.song)} · ${esc(c.sid||(CLOUD.authors[c.id]||{}).sid||'')} ${esc(c.name||(CLOUD.authors[c.id]||{}).name||c.by||'')} · ${esc(c.at||'')}</div>${esc(c.text)}<div class="row" style="margin-top:8px">${c.ok?'<span class="small" style="color:var(--star)">승인됨</span>':`<button data-ok="${esc(c.id)}">승인</button>`}<button class="ghost" data-del="${esc(c.id)}">삭제</button></div></div>`).join(''):'<div class="small mute">아직 댓글이 없어요.</div>';
+  $('modList').innerHTML=cs.length?cs.map(c=>`<div class="cmt"><div class="by">No.${esc(c.song)} · ${esc(c.sid||(CLOUD.authors[c.id]||{}).sid||'')} ${esc(c.name||(CLOUD.authors[c.id]||{}).name||c.by||'')} · ${esc(c.at||'')}</div>${esc(c.text)}<div class="row" style="margin-top:8px">${c.ok?'<span class="small" style="color:var(--star)">보이는 중</span>':`<button data-ok="${esc(c.id)}">승인</button>`}<button class="ghost" data-del="${esc(c.id)}">삭제</button></div></div>`).join(''):'<div class="small mute">아직 댓글이 없어요.</div>';
   const q=$('qrs');q.innerHTML='';
   SONGS.forEach(s=>{const d=document.createElement('div');const box=document.createElement('div');d.appendChild(box);d.insertAdjacentHTML('beforeend',`<b>No.${s.id}</b><br>${esc(s.place)} · ${MODE[s.mode]}`);q.appendChild(d);
     if(window.QRCode)new QRCode(box,{text:qrUrl(s.id),width:180,height:180,correctLevel:QRCode.CorrectLevel.H})});
@@ -1101,7 +1101,7 @@ function openDisplay(keep){
   const lit={};us.forEach(u=>Object.assign(lit,u.stars));
   noteSVG($('dispNote'),lit);
   const ms=allComments().filter(c=>c.ok);
-  const list=ms.length?ms:[{song:'05',text:'승인된 한마디가 여기에 흘러가요',name:'미'}];
+  const list=ms.length?ms:[{song:'05',text:'친구들의 댓글이 여기에 보여요',name:'미'}];
   const html=list.map(c=>{const s=SONGS.find(x=>x.id===c.song);return `<div class="m"><span>No.${esc(c.song)} ${esc(s?s.title:'')}</span>${esc(c.text)}</div>`}).join('');
   $('dispMsgs').innerHTML=html+html;
   if(keep&&$('display').classList.contains('on'))return;
