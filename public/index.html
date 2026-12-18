@@ -359,6 +359,11 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
         <p class="small mute">현관 PC에서는 먼저 이 운영 화면에서 교사 로그인을 한 뒤 현관 화면을 열어 주세요.</p>
       </div>
       <div class="panel">
+        <h3>시연 모드</h3>
+        <p class="small mute" style="margin-top:0">학교 밖이나 연수에서 보여 줄 때 써요. QR을 찍지 않아도 11곡을 모두 열 수 있고, 스테이지 박스 영상도 이 기기에서 바로 재생돼요. 시연 중 별·댓글은 학생 명단과 현관 화면에 남지 않아요.</p>
+        <button type="button" id="demoGo">QR 없이 둘러보기 시작</button>
+      </div>
+      <div class="panel">
         <h3>스테이지 박스 태블릿</h3>
         <p class="small mute" style="margin-top:0">박스 속 태블릿에서 아래 주소를 열고 '박스 화면 켜기'를 한 번 눌러 두세요. 학생이 휴대폰에서 재생을 누르면 태블릿 영상이 재생돼요.</p>
         <div class="row"><a href="#box-05">05 느티마루 박스 화면 →</a><a href="#box-08">08 3층 복도 박스 화면 →</a><a href="#box-10">10 2층 복도 박스 화면 →</a></div>
@@ -369,6 +374,8 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 
 <!-- 중앙현관 LED -->
 <style>
+#demoBar{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:70;background:#ffd84a;color:#1a1f3a;font-weight:700;font-size:14px;border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;max-width:94vw}
+#demoBar button{background:#1a1f3a;color:#fff;min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
 #display{background:#050a1f;min-height:100vh}
 #display.on{display:grid;place-items:center}
 .stage{width:1138px;height:640px;transform-origin:center;background:radial-gradient(80% 90% at 25% 30%,#28479a 0,#0e1a3f 70%);display:grid;grid-template-columns:1fr;gap:10px;padding:24px 40px;overflow:hidden;border-radius:6px}
@@ -376,6 +383,21 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 .stage .lead{color:var(--mute);font-size:18px;margin:0}
 .stage .big{font-family:'Gowun Batang',serif;font-size:22px;margin-top:10px}
 .stage .big b{color:var(--star);font-size:40px}
+.dlow{display:flex;gap:18px;height:250px;margin-right:300px}
+.dinfo{flex:0 0 390px}
+.stage .dinfo h1{font-size:28px;margin:4px 0 6px;white-space:nowrap}
+.stage .dinfo .lead{font-size:16px;line-height:1.5}
+.dfloat{position:relative;flex:1;overflow:hidden;border-radius:16px;background:radial-gradient(90% 80% at 50% 40%,rgba(40,71,154,.45),rgba(8,14,40,.6));border:1px solid var(--line)}
+.dfloat .bub{font-size:18px;max-width:80%}
+.dfloat .bub small{font-size:12px}
+.stage.wide{width:1792px;grid-template-columns:1058px 1fr;grid-template-rows:345px 1fr;column-gap:26px;row-gap:14px}
+.stage.wide .dlow{display:contents}
+.stage.wide .dinfo{grid-column:1;grid-row:2}
+.stage.wide .dinfo h1{font-size:34px}
+.stage.wide .dinfo .lead{font-size:19px}
+.stage.wide .big{font-size:26px}
+.stage.wide .dfloat{grid-column:2;grid-row:1/3;margin-bottom:158px}
+.stage.wide .dfloat .bub{font-size:22px}
 .msgs{position:relative;overflow:hidden;height:150px;width:640px;margin-top:16px;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
 .msgs .track{display:grid;gap:12px;animation:up 40s linear infinite}
 @keyframes up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
@@ -392,11 +414,13 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 <section id="display" class="view">
   <div class="stage" id="stage" style="position:relative">
     <div><svg id="dispNote" viewBox="0 0 1100 345" width="1058" style="border-radius:14px"></svg></div>
-    <div>
-      <h1>[경뫼 공간 사운드 프로젝트]</h1>
-      <p class="lead">학교 곳곳에 숨은 코랄의 노래 11곡을 찾아 우리 학교 별자리를 완성하세요</p>
-      <div class="big">경산고 별자리를 완성한 친구 <b id="dispDone">0</b>명</div>
-      <div class="msgs"><div class="track" id="dispMsgs"></div></div>
+    <div class="dlow">
+      <div class="dinfo">
+        <h1>[경뫼 공간 사운드 프로젝트]</h1>
+        <p class="lead">학교 곳곳에 숨은 코랄의 노래 11곡을 찾아<br>우리 학교 별자리를 완성하세요</p>
+        <div class="big">📱 QR을 찾아 찍고, 나만의 별을 켜 보세요</div>
+      </div>
+      <div class="dfloat" id="dispMsgs"></div>
     </div>
     <div class="qrbox"><div id="dispQr"></div><div style="font-size:18px;line-height:1.4">QR을 찍고<br>별자리 여행 시작!</div></div>
   </div>
@@ -542,6 +566,8 @@ const TALL={w:400,h:480,
  places:{'정자':[52,248],'운동장':[105,436],'경뫼도서관':[150,40],'급식실':[95,192],'느티마루':[305,40],'3층 복도':[262,202],'2층 복도':[180,280],'계단':[292,360],'경뫼 체육관':[338,252],'본관 로비':[332,462]}};
 const POS={'01':[780,150],'02':[520,60],'03':[250,292],'04':[480,168],'05':[640,52],'06':[470,90],'07':[655,222],'08':[610,96],'09':[1078,70],'10':[648,142],'11':[232,104]};
 /* ===== 저장 (미리보기: 이 기기 / 나중에 Firebase로 교체) ===== */
+/* 시연 모드: QR 없이 모든 곡을 열어 보고, 기록은 서버에 남기지 않아요 */
+const isDemo=()=>{try{return localStorage.getItem('ss.demo')==='1'}catch(e){return false}};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DB={
  me(){return ls.get('ss.me',null)}, setMe(m){ls.set('ss.me',m)},
@@ -625,7 +651,7 @@ let skyT;addEventListener('resize',()=>{clearTimeout(skyT);skyT=setTimeout(paint
 paintSky();
 
 /* ===== 공유 저장소 ===== */
-const CLOUD={on:false,db:null,auth:null,pub:[],users:[],cmts:[],subs:[],authors:{}};
+const CLOUD={on:false,db:null,auth:null,pub:[],users:[],cmts:[],subs:[],authors:{},stats:{}};
 function loadScript(src){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
 async function cloudInit(){
   if(!FIREBASE||PREVIEW)return; /* claude.ai 미리보기에서는 외부 연결이 막혀 있어 기기 안에만 저장해요 */
@@ -634,6 +660,7 @@ async function cloudInit(){
     await loadScript(v+'firebase-app-compat.js');
     await Promise.all([loadScript(v+'firebase-firestore-compat.js'),loadScript(v+'firebase-auth-compat.js')]);
     firebase.initializeApp(FIREBASE);CLOUD.db=firebase.firestore();CLOUD.auth=firebase.auth();CLOUD.on=true;
+    CLOUD.db.collection('stats').onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data().n||0);CLOUD.stats=o;onCloud()},()=>{});
     CLOUD.db.collection('comments').where('ok','==',true).onSnapshot(sn=>{CLOUD.pub=sn.docs.map(d=>({id:d.id,...d.data()}));onCloud()},()=>{});
     CLOUD.auth.onAuthStateChanged(()=>{teacherSubs();onCloud()});
   }catch(e){console.warn('Firebase 연결 실패',e)}
@@ -654,7 +681,7 @@ function onCloud(){
   if(v==='display')openDisplay(true);
 }
 function cloudUser(u){
-  if(!CLOUD.on)return;
+  if(!CLOUD.on||isDemo())return;
   const d={sid:u.sid,name:u.name,stars:u.stars||{},found:u.found||{},quiz:u.quiz||{},order:u.order||[],doneAt:u.doneAt||''};
   CLOUD.db.collection('users').doc(u.sid).set(d).catch(e=>console.warn(e));
 }
@@ -820,6 +847,7 @@ $('loginForm').addEventListener('submit',e=>{
 /* 내 별자리 + 다음 노래 한 곡 */
 let skip=0,lockedTry=null;
 function openHome(){
+  demoBar();
   const u=DB.user();$('whoHome').textContent=`${u.sid} ${u.name}`;
   const n=Object.keys(u.stars).length;$('cnt').textContent=n;
   noteSVG($('bigNote'),u.stars,{order:u.order});
@@ -838,13 +866,31 @@ function openHome(){
     nc.innerHTML=`<div class="thumb" id="nthumb"></div><div class="body">${note}<p class="lab">다음으로 찾을 노래 · ${esc(MODE[s.mode])}</p><h3>여기는 어디일까요?</h3><p>그림 속 장소를 찾아가 숨어 있는 QR을 찍어 보세요.</p><p class="hintline"><button type="button" class="linkbtn" id="clueBtn">💡 힌트 보기</button></p><div class="row"><button id="scanBtn">QR 찍고 노래 열기</button>${left.length>1?'<button class="ghost" id="skipBtn">다른 곳 먼저 찾기</button>':''}</div></div>`;
     lockedTry=null;
     const sb=$('skipBtn');if(sb)sb.onclick=()=>{skip++;openHome()};
-    $('scanBtn').onclick=()=>openScan(s.id);
+    if(isDemo()){$('scanBtn').textContent='시연: 이 노래 바로 열기';$('scanBtn').onclick=()=>{unlock(s.id);location.hash='spot-'+s.id}}
+    else $('scanBtn').onclick=()=>openScan(s.id);
     $('nthumb').insertAdjacentHTML('afterbegin',`<img src="${artSrc(s.id)}" alt="찾아갈 장소의 그림" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`);
     $('clueBtn').onclick=()=>{$('clueBtn').parentNode.innerHTML=`💡 ${esc(s.clue)}`};
   }
   show('home');
 }
 
+function demoBar(){
+  let b=$('demoBar');
+  if(!isDemo()){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='demoBar';document.body.appendChild(b)}
+  b.innerHTML='🎬 시연 모드 · 기록 안 남아요 <button type="button" id="demoEnd">시연 끝내기</button>';
+  $('demoEnd').onclick=()=>{try{localStorage.removeItem('ss.demo')}catch(e){}
+    const a=DB.users();delete a['00000'];ls.set('ss.users',a);
+    DB.saveComments(DB.comments().filter(c=>c.sid!=='00000'));
+    try{localStorage.removeItem('ss.me')}catch(e){}
+    b.remove();location.hash='';location.reload()};
+}
+function startDemo(){
+  try{localStorage.setItem('ss.demo','1')}catch(e){}
+  const a=DB.users();a['00000']={sid:'00000',name:'시연',stars:{},found:SONGS.reduce((o,x)=>(o[x.id]=1,o),{}),order:[]};ls.set('ss.users',a);
+  DB.setMe({sid:'00000',name:'시연'});
+  location.hash='home';
+}
 /* 노래 한 곡: 1 학교 그림 → q 명화 탐구(퀴즈) → 2 감상 → (다 들으면 자동) 4 별과 한마디 */
 let listened=0,lastT=0,curId='';
 function artCSS(p){return `radial-gradient(60% 40% at 70% 22%,${p[1]} 0,transparent 70%),radial-gradient(70% 50% at 20% 80%,${p[2]} 0,transparent 70%),repeating-linear-gradient(115deg,${p[0]} 0 14px,${p[3]}55 14px 18px,${p[0]} 18px 34px),${p[0]}`}
@@ -880,7 +926,7 @@ function openSpot(id){
   $('progTxt').textContent=had?'이미 별을 받은 노래예요. 다시 들어도 좋아요.':(s.mode==='box'?'박스 속 영상이 끝나면 별이 켜져요.':'70% 이상 들으면 별이 켜지고 다음 장으로 넘어가요.');
   $('demoBox').innerHTML='';
   MP.stop();wantPlay=false;
-  if(s.mode==='box')setupBox(s);
+  if(s.mode==='box'&&!isDemo())setupBox(s);
   else if(s.video&&ytId(YT[s.track]))setupYT(s);
   else setupMedia(s);
   $('playbox').hidden=true;$('listenBtn').hidden=false;
@@ -944,8 +990,11 @@ function fillGot(s){
 function award(s){
   const u=DB.user();if(u.stars[s.id])return;
   u.stars[s.id]=new Date().toLocaleString('ko-KR');u.order=(u.order||Object.keys(u.stars).filter(k=>k!==s.id)).concat(s.id);
-  if(Object.keys(u.stars).length===SONGS.length)u.doneAt=new Date().toLocaleString('ko-KR');
+  const fin=Object.keys(u.stars).length===SONGS.length;
+  if(fin)u.doneAt=new Date().toLocaleString('ko-KR');
   DB.saveUser(u);
+  /* 이름 없이 숫자만 올리는 통계: 장소별 별 켜진 횟수, 완성한 친구 수 */
+  if(CLOUD.on&&!isDemo()){const inc=id=>CLOUD.db.collection('stats').doc(id).set({n:firebase.firestore.FieldValue.increment(1)},{merge:true}).catch(()=>{});inc(s.id);if(fin)inc('done')}
   $('progTxt').textContent='★ 별이 켜졌어요! 곧 다음 장으로 넘어가요.';
   fillGot(s);
   setTimeout(()=>{if(!MP.playing()||s.mode==='box')page(4);else $('progTxt').innerHTML='★ 별이 켜졌어요! 노래가 끝나면 다음 장으로 넘어가요. <button class="ghost" id="skipNow" style="margin-top:8px">지금 넘어가기</button>';const k=$('skipNow');if(k)k.onclick=()=>page(4)},1500);
@@ -1026,7 +1075,7 @@ function warnBad(){
   const i=$('cmtIn');i.value='';i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');i.focus();
 }
 $('cmtIn').addEventListener('input',()=>{if(badWord($('cmtIn').value))warnBad()});
-$('emos').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const i=$('cmtIn'),v=i.value,a=i.selectionStart??v.length,z=i.selectionEnd??v.length,t=b.dataset.e;
+$('emos').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const i=$('cmtIn'),v=i.value,a=i.selectionStart!=null?i.selectionStart:v.length,z=i.selectionEnd!=null?i.selectionEnd:v.length,t=b.dataset.e;
   if((v.length+t.length)>80)return;i.value=v.slice(0,a)+t+v.slice(z);const c=a+t.length;try{i.setSelectionRange(c,c)}catch(_){}i.focus()});
 $('cmtForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -1038,7 +1087,7 @@ $('cmtForm').addEventListener('submit',e=>{
   /* 자동 승인: 걸러지는 말이 없으면 바로 모두에게 보여요 */
   const cm={id:Date.now()+'-'+me.sid,song:curId,sid:me.sid,name:me.name,by:me.name.slice(0,1)+'○○',text:t,ok:true,at:new Date().toLocaleString('ko-KR')};
   c.push(cm);DB.saveComments(c);$('cmtIn').value='';$('cmtIn').classList.remove('bad');
-  if(CLOUD.on){
+  if(CLOUD.on&&!isDemo()){
     /* 공개 문서에는 '김○○'만, 학번·이름은 교사만 읽는 곳에 따로 */
     CLOUD.db.collection('comments').doc(cm.id).set({song:cm.song,by:cm.by,text:cm.text,ok:true,at:cm.at}).catch(()=>$('cmtErr').textContent='저장하지 못했어요. 와이파이를 확인하고 다시 남겨 주세요.');
     CLOUD.db.collection('commentAuthors').doc(cm.id).set({sid:cm.sid,name:cm.name,song:cm.song}).catch(()=>{});
@@ -1058,6 +1107,7 @@ function openAdmin(keep){
   if(!keep||!$('admin').classList.contains('on'))show('admin');
 }
 $('pinForm').addEventListener('submit',e=>{e.preventDefault();if($('pin').value===PIN){adminOk=true;openAdmin()}else{$('pin').value='';$('pin').placeholder='비밀번호가 달라요'}});
+$('demoGo').addEventListener('click',startDemo);
 $('gLogin').addEventListener('click',()=>{if(!CLOUD.on)return;
   CLOUD.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{
     if(TEACHER_EMAIL&&r.user.email!==TEACHER_EMAIL){$('tErr').textContent=`${r.user.email} 은(는) 등록된 교사 계정이 아니에요.`;CLOUD.auth.signOut()}else $('tErr').textContent='';
@@ -1093,17 +1143,31 @@ $('copyCsv').addEventListener('click',async()=>{
 });
 
 /* 중앙현관 화면 */
-function fit(){const s=$('stage');const k=Math.min(innerWidth/1138,innerHeight/640,1.6);s.style.transform=`scale(${k})`}
+function fit(){const s=$('stage');const w=innerWidth/innerHeight>2.2;s.classList.toggle('wide',w);const W=w?1792:1138;const k=Math.min(innerWidth/W,innerHeight/640,1.6);s.style.transform=`scale(${k})`}
+/* 현관 화면: 완성 인원과 켜진 별은 이름 없이 숫자만 공개된 통계로 */
+let dispRAF=0,dispSig='';
 function openDisplay(keep){
-  const us=allUsers();
-  const done=us.filter(u=>Object.keys(u.stars).length===SONGS.length).length;
-  $('dispDone').textContent=done;
-  const lit={};us.forEach(u=>Object.assign(lit,u.stars));
-  noteSVG($('dispNote'),lit);
-  const ms=allComments().filter(c=>c.ok);
-  const list=ms.length?ms:[{song:'05',text:'친구들의 댓글이 여기에 보여요',name:'미'}];
-  const html=list.map(c=>{const s=SONGS.find(x=>x.id===c.song);return `<div class="m"><span>No.${esc(c.song)} ${esc(s?s.title:'')}</span>${esc(c.text)}</div>`}).join('');
-  $('dispMsgs').innerHTML=html+html;
+  let done,lit={};
+  if(CLOUD.on){done=CLOUD.stats.done||0;SONGS.forEach(s=>{if(CLOUD.stats[s.id])lit[s.id]=1})}
+  else{const us=allUsers();done=us.filter(u=>Object.keys(u.stars).length===SONGS.length).length;us.forEach(u=>Object.assign(lit,u.stars))}
+
+  const sig=Object.keys(lit).sort().join(',');
+  if(!keep||sig!==dispSig){dispSig=sig;noteSVG($('dispNote'),lit)}
+  const ms=allComments().filter(c=>c.ok).slice(-18);
+  const list=ms.length?ms:[{id:'x',song:'05',text:'친구들의 댓글이 여기에 보여요',by:''}];
+  const box=$('dispMsgs');cancelAnimationFrame(dispRAF);
+  box.innerHTML=list.map(c=>{const s=SONGS.find(x=>x.id===c.song);return `<div class="bub">${esc(c.text)}<small>${s?'No.'+esc(c.song)+' '+esc(s.title):''}${c.by?' · '+esc(c.by):''}</small></div>`}).join('');
+  requestAnimationFrame(()=>{
+    const W=box.clientWidth,H=box.clientHeight;
+    const bs=[...box.children].map(el=>{const w=el.offsetWidth,h=el.offsetHeight,sp=.35+Math.random()*.4,a=Math.random()*Math.PI*2;
+      return {el,w,h,x:Math.random()*Math.max(1,W-w),y:Math.random()*Math.max(1,H-h),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp}});
+    const step=()=>{bs.forEach(b=>{b.x+=b.vx;b.y+=b.vy;
+      if(b.x<0){b.x=0;b.vx=Math.abs(b.vx)}if(b.x>W-b.w){b.x=Math.max(0,W-b.w);b.vx=-Math.abs(b.vx)}
+      if(b.y<0){b.y=0;b.vy=Math.abs(b.vy)}if(b.y>H-b.h){b.y=Math.max(0,H-b.h);b.vy=-Math.abs(b.vy)}
+      b.el.style.transform=`translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`});
+      if($('display').classList.contains('on'))dispRAF=requestAnimationFrame(step)};
+    step();
+  });
   if(keep&&$('display').classList.contains('on'))return;
   $('dispQr').innerHTML='';if(window.QRCode)new QRCode($('dispQr'),{text:baseUrl(),width:106,height:106,correctLevel:QRCode.CorrectLevel.H});
   show('display');fit();
